@@ -1,0 +1,1173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>인프라 첫걸음</title>
+<meta name="description" content="쿠버네티스·클라우드·네트워크를 처음부터 배우는 개인 공부 노트">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a7562">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="인프라 첫걸음">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column, sticky status bar, lessons as a numbered sequence (order is real) */
+:root{
+  --bg:#f2f5f4; --surface:#ffffff; --ink:#15211e; --muted:#5a6a65; --line:#d6dfdb;
+  --accent:#0a7562; --accent-ink:#ffffff; --accent-soft:#dbeee8;
+  --ok:#1d7a3a; --ok-soft:#dcf1e2; --half:#9a5a00; --half-soft:#f8ead2; --bad:#b42318; --bad-soft:#fbe1de;
+  --code-bg:#0f1a17; --code-fg:#d3ede3; --code-dim:#7fa597;
+  --font-body:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1412; --surface:#151f1c; --ink:#e3ebe8; --muted:#92a49e; --line:#26342f;
+  --accent:#3cc3a2; --accent-ink:#04211a; --accent-soft:#163a31;
+  --ok:#5fcf82; --ok-soft:#173523; --half:#e6a64c; --half-soft:#3a2b12; --bad:#f2786c; --bad-soft:#3d1a17;
+  --code-bg:#08100d; --code-fg:#cfe9df; --code-dim:#6f9487; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1412; --surface:#151f1c; --ink:#e3ebe8; --muted:#92a49e; --line:#26342f;
+  --accent:#3cc3a2; --accent-ink:#04211a; --accent-soft:#163a31;
+  --ok:#5fcf82; --ok-soft:#173523; --half:#e6a64c; --half-soft:#3a2b12; --bad:#f2786c; --bad-soft:#3d1a17;
+  --code-bg:#08100d; --code-fg:#cfe9df; --code-dim:#6f9487; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.75;-webkit-text-size-adjust:100%}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar-in{max-width:720px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--ink);text-decoration:none;font-size:15px}
+.brand span{font-family:var(--font-mono);font-size:12px;color:var(--accent);margin-right:6px}
+.sync{margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--ok)} .dot.warn{background:var(--half)}
+main{max-width:720px;margin:0 auto;padding-inline:16px;padding-block:20px 64px}
+h1,h2,h3{text-wrap:balance;letter-spacing:-.015em;line-height:1.35}
+h1{font-size:28px;margin:6px 0 8px}
+h2{font-size:21px;margin:36px 0 10px}
+h3{font-size:17px;margin:26px 0 6px}
+p{margin:10px 0}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+.muted{color:var(--muted)}
+a{color:var(--accent)}
+code{font-family:var(--font-mono);font-size:.88em;background:var(--accent-soft);padding:1px 5px;border-radius:4px;word-break:break-word}
+pre{font-family:var(--font-mono);font-size:13px;line-height:1.6;background:var(--code-bg);color:var(--code-fg);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:12px 0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .c{color:var(--code-dim)}
+ul,ol{padding-left:22px;margin:10px 0} li{margin:4px 0}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.55}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-weight:700;color:var(--muted);font-size:13px;white-space:nowrap}
+.callout{border-left:3px solid var(--accent);background:var(--surface);padding:10px 14px;margin:14px 0;border-radius:0 8px 8px 0}
+.callout.warn{border-left-color:var(--bad)}
+.callout b:first-child{display:block;margin-bottom:2px}
+
+/* home */
+.progress{margin:14px 0 6px;display:flex;gap:4px}
+.progress i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.progress i.done{background:var(--accent)} .progress i.now{background:var(--half)}
+.resume{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:18px 0 8px}
+.resume .k{font-size:13px;color:var(--muted)}
+.resume .v{font-size:18px;font-weight:700}
+.btn{appearance:none;border:0;border-radius:8px;padding:11px 16px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;background:var(--accent);color:var(--accent-ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lessons{list-style:none;padding:0;margin:10px 0}
+.lessons li{margin:0}
+.lessons a{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:13px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.lessons .num{font-family:var(--font-mono);font-size:13px;color:var(--muted)}
+.lessons .t{font-weight:500;min-width:0}
+.lessons .s{font-size:13px;color:var(--muted);display:block;font-weight:400;line-height:1.45}
+.chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;background:var(--line);color:var(--muted)}
+.chip.done{background:var(--ok-soft);color:var(--ok)}
+.chip.now{background:var(--half-soft);color:var(--half)}
+.chip.ing{background:var(--accent-soft);color:var(--accent)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.half{background:var(--half-soft);color:var(--half)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+
+/* lesson */
+.back{font-size:14px;text-decoration:none;display:inline-block;margin-bottom:6px}
+.quiz{margin-top:40px;border-top:2px solid var(--ink);padding-top:6px}
+.q{margin:22px 0}
+.q label{display:block;font-weight:700;margin-bottom:8px}
+.q label .qn{font-family:var(--font-mono);color:var(--accent);margin-right:6px}
+textarea{width:100%;min-height:84px;font:inherit;font-size:16px;line-height:1.6;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:vertical}
+.result{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px}
+.result .mine{color:var(--muted);font-size:13.5px;margin-bottom:6px;white-space:pre-wrap}
+.result .fb{white-space:pre-wrap;margin-top:6px}
+details.key{margin-top:8px;font-size:14.5px}
+details.key summary{cursor:pointer;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.msg{font-size:14px;color:var(--muted)}
+.ask{margin-top:44px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.ask h2{margin-top:0;font-size:18px}
+.answer{white-space:pre-wrap;margin-top:12px;font-size:15px}
+.qa{border-top:1px solid var(--line);padding:14px 0}
+.qa .qq{font-weight:700}
+.qa .aa{white-space:pre-wrap;font-size:15px;margin-top:6px}
+.qa .meta{font-size:12.5px;color:var(--muted);font-family:var(--font-mono)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:36px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;max-width:calc(100% - 32px);z-index:9}
+.flow{list-style:none;padding:0;margin:14px 0;counter-reset:f}
+.flow li{position:relative;padding:8px 0 8px 40px;border-left:2px solid var(--line);margin-left:12px}
+.flow li::before{counter-increment:f;content:counter(f);position:absolute;left:-13px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;display:grid;place-items:center;font-family:var(--font-mono)}
+.flow li b{display:block}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+html{-webkit-text-size-adjust:100%}
+body{margin:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+img{max-width:100%}
+[hidden]{display:none!important}
+.form{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.form label{font-weight:700;font-size:14px;margin-top:8px}
+input[type=url],input[type=password]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.source{font-size:13px;margin-top:28px}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="brand" href="#home"><span>kubectl&nbsp;get</span>인프라 첫걸음</a>
+  <div class="sync" aria-live="polite"><i class="dot" id="syncDot"></i><span id="syncText">불러오는 중</span></div>
+</div></header>
+<main id="view"></main>
+<div class="toast" id="toast" hidden></div>
+
+<!-- ───────── 1강 ───────── -->
+<template id="t1">
+<p><b>서버는 특별한 기계가 아닙니다.</b> 요청을 기다렸다가 응답해 주는 프로그램이 돌고 있는 컴퓨터일 뿐입니다. 노트북에서 order-service를 <code>bootRun</code> 하면, 그 순간 노트북이 서버입니다.</p>
+<ul>
+<li><b>내 노트북에서 실행</b>은 집 부엌에서 요리하는 것입니다. 나만 먹을 수 있고, 노트북을 덮으면 끝납니다.</li>
+<li><b>dev·prod 서버</b>는 24시간 여는 식당 주방입니다. 누구나 주소를 알고 찾아와 주문할 수 있습니다.</li>
+</ul>
+<h2>손님이 식당을 찾아오는 데 필요한 것</h2>
+<div class="tbl"><table>
+<tr><th>용어</th><th>비유</th><th>설명</th></tr>
+<tr><td>IP 주소</td><td>건물의 실제 주소</td><td>숫자라 외우기 어렵습니다</td></tr>
+<tr><td>도메인</td><td>간판 이름</td><td><code>www.example.com</code> 같은 이름. DNS가 이 이름을 IP로 바꿔 줍니다</td></tr>
+<tr><td>포트</td><td>건물 안 창구 번호</td><td>한 컴퓨터의 여러 프로그램을 번호로 구분합니다. order-service는 8082번 창구</td></tr>
+</table></div>
+<p><b>DNS는 휴대폰 연락처입니다.</b> "엄마"를 누르면 휴대폰이 실제 전화번호로 바꿔서 겁니다. 사람은 이름을 기억하고, 컴퓨터는 번호로 연결합니다.</p>
+<p><b>노트북은 잠긴 아파트 단지 안쪽 부엌입니다.</b> 회사 공유기 안쪽에 있어서, 단지 밖에서는 주소를 알아도 들어올 수 없습니다. 방화벽이라는 경비원도 모르는 손님을 막습니다. dev 서버는 반대로 손님이 들어오도록 문을 일부러 열어 둔 식당입니다.</p>
+<h2>왜 쿠버네티스까지 이어지나</h2>
+<p>식당이 하나일 때는 사장님이 직접 관리하면 됩니다. 서비스가 커지면 주문, 회원, 결제, 알림 같은 식당이 여럿이 되고, dev와 prod로 두 벌씩 있습니다. 손님이 몰리면 주방을 늘려야 하고, 주방장이 쓰러지면 바로 바꿔야 합니다. 이 일을 사람이 다 하기 어려워서 클라우드와 쿠버네티스가 등장합니다.</p>
+</template>
+
+<!-- ───────── 2강 ───────── -->
+<template id="t2">
+<p><b>클라우드는 컴퓨터 임대업입니다.</b> 예전에는 서버를 사서 전산실에 두고, 고장 나면 직접 고치고, 늘리려면 몇 주가 걸렸습니다. 클라우드는 거대한 회사가 사 둔 컴퓨터를 몇 분 만에 빌려 쓰고, 쓴 만큼 내고, 필요 없으면 반납합니다. 공유 주방을 시간 단위로 빌리는 것과 같습니다.</p>
+<p><b>AWS와 NCP는 같은 장사를 하는 다른 회사입니다.</b> AWS는 아마존, NCP는 네이버 클라우드 플랫폼입니다. 상품 이름만 다르고 개념은 거의 같습니다. 국내 회사 중에는 NCP를 쓰는 곳도 많습니다.</p>
+<h2>꼭 알아야 할 상품 다섯 가지</h2>
+<div class="tbl"><table>
+<tr><th>개념</th><th>비유</th><th>AWS</th><th>NCP</th></tr>
+<tr><td>서버</td><td>빌린 컴퓨터 한 대</td><td>EC2</td><td>Server</td></tr>
+<tr><td>사설 네트워크</td><td>우리 회사 전용 울타리 단지</td><td>VPC</td><td>VPC</td></tr>
+<tr><td>파일 저장소</td><td>무한히 커지는 창고</td><td>S3</td><td>Object Storage</td></tr>
+<tr><td>관리형 DB</td><td>관리인이 딸린 DB 서버</td><td>RDS</td><td>Cloud DB</td></tr>
+<tr><td>관리형 쿠버네티스</td><td>4강의 관리인 서비스</td><td>EKS</td><td>NKS</td></tr>
+</table></div>
+<ul>
+<li><b>VPC</b>는 여러 고객이 함께 쓰는 클라우드 안에, 우리 서버끼리만 통하는 울타리를 치는 것입니다.</li>
+<li><b>보안 그룹·ACG</b>는 울타리 안에서 서버마다 다는 현관 도어락입니다. "이 주소에서 오는 이 포트만 받는다"를 정합니다. AWS는 보안 그룹, NCP는 ACG라고 부릅니다.</li>
+<li><b>Object Storage</b>는 사진·엑셀 같은 파일 창고입니다. 엑셀 대용량 업로드 같은 기능이 파일을 올려 두는 곳이 바로 여기입니다.</li>
+<li><b>관리형 서비스</b>는 백업, 업데이트, 장애 대응을 클라우드 회사가 대신 해 줍니다. 대신 조금 더 비쌉니다.</li>
+</ul>
+<div class="callout"><b>S3와 Object Storage는 다른 건가요?</b>파는 회사만 다르고 하는 일은 같습니다. NCP Object Storage는 S3와 같은 방식으로 요청을 받도록 만들어져서, S3용 Java 라이브러리를 그대로 쓰고 접속 주소만 바꾸면 동작합니다. 코드에 <code>S3Client</code>가 보여도 실제로는 NCP일 수 있으니, 이름이 아니라 접속 주소 설정을 보고 판단합니다.</div>
+</template>
+
+<!-- ───────── 3강 ───────── -->
+<template id="t3">
+<p><b>문제부터 보겠습니다.</b> 개발자가 가장 많이 하는 말이 "제 컴퓨터에서는 되는데요"입니다. 노트북은 Java 21인데 서버는 Java 17일 수 있고, 설정 위치나 운영체제도 다를 수 있습니다.</p>
+<p><b>컨테이너는 앱과 환경을 통째로 담은 도시락입니다.</b> 밥, 반찬, 수저가 한 통에 있어서 어디서 열어도 똑같습니다. 컨테이너 안에는 order-service jar, Java 21, 필요한 설정이 함께 들어 있습니다.</p>
+<h2>Docker 용어 네 가지</h2>
+<div class="tbl"><table>
+<tr><th>용어</th><th>비유</th><th>설명</th></tr>
+<tr><td>Dockerfile</td><td>조리법</td><td>이미지를 어떻게 만들지 적은 파일</td></tr>
+<tr><td>이미지</td><td>포장된 냉동 도시락</td><td>조리법대로 만든 결과물. 바뀌지 않는다</td></tr>
+<tr><td>컨테이너</td><td>데워서 먹고 있는 도시락</td><td>이미지를 실제로 실행한 것</td></tr>
+<tr><td>레지스트리</td><td>냉동 창고</td><td>이미지를 올려 두고 서버가 꺼내 가는 곳</td></tr>
+</table></div>
+<p>이미지 하나로 컨테이너를 여러 개 띄울 수 있습니다.</p>
+<pre><code>FROM eclipse-temurin:21-jre
+COPY build/libs/app.jar /app.jar
+EXPOSE 8082
+ENTRYPOINT ["java", "-jar", "/app.jar"]</code></pre>
+<p>Java 21 그릇을 가져와서, jar를 담고, 8082번 창구를 표시하고, 열면 <code>java -jar</code>로 실행합니다.</p>
+<h2>이미지 태그는 제조 번호</h2>
+<p><code>order-service:a1b2c3d</code>처럼 이름 뒤에 붙습니다. 많은 팀이 이 번호에 <b>git 커밋 SHA</b>를 씁니다. 이 강의도 그렇게 한다고 가정합니다. 그래서 "내 코드가 dev에 올라갔나?"는 <b>dev에 떠 있는 이미지 태그</b>와 <b>내가 push한 커밋 SHA</b>를 비교해서 확인합니다.</p>
+<div class="callout warn"><b>GitHub Actions 성공 ≠ 반영 완료</b>빌드가 끝난 뒤에도 서버의 도시락이 바뀌기까지 몇 분이 걸립니다. 7강에서 그 사이에 무슨 일이 있는지 봅니다.</div>
+</template>
+
+<!-- ───────── 4강 ───────── -->
+<template id="t4">
+<p><b>컨테이너가 몇 개뿐이면 사람이 관리해도 됩니다.</b> 그런데 서비스가 커지면 이렇게 됩니다.</p>
+<ul>
+<li>서비스가 많습니다. 주문, 회원, 결제, 알림, 검색 서비스가 dev와 prod로 두 벌씩입니다.</li>
+<li>서버가 여러 대라 어디에 자리가 남았는지 매번 찾아야 합니다.</li>
+<li>컨테이너가 죽으면 새벽에도 누군가 다시 띄워야 합니다.</li>
+<li>배포 중에도 서비스가 멈추면 안 됩니다.</li>
+</ul>
+<h2>쿠버네티스는 식당 체인 총지배인</h2>
+<div class="tbl"><table>
+<tr><th>용어</th><th>비유</th><th>설명</th></tr>
+<tr><td>클러스터</td><td>식당 체인 전체</td><td>서버 여러 대를 하나로 묶은 것</td></tr>
+<tr><td>노드</td><td>지점 주방 하나</td><td>컨테이너가 실제로 도는 서버 한 대</td></tr>
+<tr><td>컨트롤 플레인</td><td>본사 관리 사무실</td><td>어디에 띄울지 정하고 감시하는 두뇌</td></tr>
+</table></div>
+<h2>가장 중요한 생각: 원하는 상태</h2>
+<p>"order-service를 이 이미지로 항상 2개 띄워 둬"라고 <b>적어서 맡깁니다.</b> 어떻게 할지는 적지 않습니다. 쿠버네티스가 실제 상태와 쉬지 않고 비교해서 맞춥니다. 에어컨 희망 온도를 24도로 맞춰 두면 알아서 계속 조절하는 것과 같습니다.</p>
+<ul>
+<li><b>자동 복구</b>: 컨테이너가 죽으면 같은 버전을 다시 띄웁니다. 노드가 고장 나면 다른 노드로 옮깁니다. 이건 배포가 아니라 복구입니다.</li>
+<li><b>무중단 배포</b>: 새 버전 Pod 하나를 띄우고, 준비 완료를 확인하고, 옛 버전 하나를 내립니다. 이걸 반복하는 것을 롤링 업데이트라고 합니다.</li>
+<li><b>자동 배치</b>: 자리가 남은 노드를 골라 알아서 띄웁니다.</li>
+</ul>
+<h3>롤링 업데이트는 무엇을 하나씩 바꾸나</h3>
+<p>서비스 하나 안에서 <b>Pod를 하나씩</b> 바꿉니다. order-service를 배포해도 user-service는 건드리지 않습니다.</p>
+<div class="tbl"><table>
+<tr><th>순서</th><th>옛 버전</th><th>새 버전</th><th>손님을 받는 Pod</th></tr>
+<tr><td>시작</td><td>2</td><td>0</td><td>옛 2</td></tr>
+<tr><td>새 Pod 하나 띄움</td><td>2</td><td>1 (준비 중)</td><td>옛 2</td></tr>
+<tr><td>준비 완료, 옛 하나 내림</td><td>1</td><td>1</td><td>옛 1 + 새 1</td></tr>
+<tr><td>새 Pod 하나 더</td><td>1</td><td>2 (하나 준비 중)</td><td>옛 1 + 새 1</td></tr>
+<tr><td>마지막 옛 Pod 내림</td><td>0</td><td>2</td><td>새 2</td></tr>
+</table></div>
+<p>중간에 옛 버전과 새 버전이 함께 손님을 받는 구간이 있습니다. 그래서 API 응답 필드를 갑자기 지우거나 이름을 바꾸면 이 구간에 문제가 생길 수 있습니다.</p>
+<p>본사 관리 사무실은 운영이 어려워서 NCP의 NKS나 AWS의 EKS가 대신 운영해 줍니다. 2강의 관리형 서비스입니다.</p>
+</template>
+
+<!-- ───────── 5강 ───────── -->
+<template id="t5">
+<p>손님 요청이 컨테이너에 닿기까지 이 순서로 지나갑니다.</p>
+<pre><code>손님 → Ingress → Service → Pod(컨테이너)</code></pre>
+<ul>
+<li><b>Pod</b>는 컨테이너를 담는 쟁반입니다. 쿠버네티스가 다루는 가장 작은 단위이고, 보통 쟁반 하나에 도시락 하나입니다. 일회용이라 뜰 때마다 IP가 바뀝니다.</li>
+<li><b>Deployment</b>는 "원하는 상태" 주문서입니다. "이 이미지로 Pod 2개"를 적어 두면 쿠버네티스가 그 수를 지킵니다. 이미지 태그를 바꾸면 롤링 업데이트가 일어납니다.</li>
+<li><b>Service</b>는 대표 전화번호입니다. 바뀌지 않는 이름 하나로 Pod들을 묶고, 요청을 살아 있는 Pod에 나눠 줍니다. 예를 들어 <code>svc/order-svc</code>가 order-service의 대표 번호입니다.</li>
+<li><b>Ingress</b>는 건물 정문 안내 데스크입니다. 바깥에서 온 요청의 도메인과 경로를 보고 어느 Service로 보낼지 정합니다. 많이 쓰는 안내 데스크 프로그램으로 ingress-nginx가 있습니다.</li>
+<li><b>Namespace</b>는 건물의 층입니다. dev 서비스들은 <code>shop-dev</code> 층에 모여 있습니다.</li>
+<li><b>ConfigMap과 Secret</b>은 설정 쪽지와 금고입니다. DB 주소 같은 설정은 쪽지에, 비밀번호나 <code>JWT_SECRET</code>은 금고에 둡니다.</li>
+</ul>
+<h2>왜 설정을 이미지 밖에 두나</h2>
+<p>같은 이미지를 dev와 prod에 똑같이 써야 "dev에서 됐으니 prod에서도 된다"고 믿을 수 있습니다. 그래서 환경마다 다른 값은 이미지 밖에 두고, 실행할 때 끼워 넣습니다. 같은 도시락에 dev는 dev 소스를, prod는 prod 소스를 곁들이는 셈입니다.</p>
+<pre><code>kind: Deployment
+metadata:
+  name: order-service
+  namespace: shop-dev
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: order-service
+          image: &lt;레지스트리&gt;/order-service:a1b2c3d
+          ports:
+            - containerPort: 8082</code></pre>
+<p><code>replicas: 2</code>는 Pod 2개를 유지하라는 뜻입니다. <code>image</code> 끝의 태그가 3강의 제조 번호입니다. 7강의 배포 자동화는 결국 이 태그 한 줄을 새 커밋 SHA로 바꾸는 일입니다.</p>
+</template>
+
+<!-- ───────── 6강 ───────── -->
+<template id="t6">
+<p><b>kubectl은 쿠버네티스에 말을 거는 리모컨입니다.</b> 노트북에서 명령을 치면 클러스터의 본사 사무실에 전달됩니다. 이 강에서는 <b>보기만 하는 명령</b>만 다룹니다. 무언가를 바꾸는 명령은 쓰지 않습니다.</p>
+<h2>리모컨이 어느 TV를 향하고 있나: context</h2>
+<p>리모컨 하나로 TV 두 대를 조종할 수 있다고 생각해 보세요. 노트북에는 dev 클러스터와 prod 클러스터가 둘 다 등록돼 있습니다. 지금 어느 쪽을 향하는지가 <b>context</b>입니다.</p>
+<div class="callout warn"><b>항상 --context를 붙입니다</b>기본 context가 나도 모르게 prod로 바뀌어 있는 일은 실제로 흔합니다. dev를 보는 줄 알고 친 명령이 prod로 갈 수 있습니다. 그래서 조회 명령에도 매번 어느 클러스터인지 적습니다. 기본 context를 바꾸지도 않습니다. 다른 사람이나 다른 터미널이 쓰고 있을 수 있기 때문입니다.</div>
+<pre><code><span class="c"># 지금 기본 context가 무엇인지 보기</span>
+kubectl config current-context
+
+<span class="c"># 등록된 context 목록에서 dev 것만 골라 변수에 담기</span>
+DEV=$(kubectl config get-contexts -o name | grep shop-dev)</code></pre>
+<h2>보기만 하는 명령</h2>
+<div class="tbl"><table>
+<tr><th>무엇을 보나</th><th>명령</th></tr>
+<tr><td>Pod 목록과 상태</td><td><code>kubectl --context "$DEV" -n shop-dev get pods</code></td></tr>
+<tr><td>Deployment 목록</td><td><code>kubectl --context "$DEV" -n shop-dev get deploy</code></td></tr>
+<tr><td>Service 목록</td><td><code>kubectl --context "$DEV" -n shop-dev get svc</code></td></tr>
+<tr><td>Ingress 목록</td><td><code>kubectl --context "$DEV" -n shop-dev get ingress</code></td></tr>
+<tr><td>Pod 하나 자세히</td><td><code>kubectl --context "$DEV" -n shop-dev describe pod &lt;파드이름&gt;</code></td></tr>
+<tr><td>앱 로그 마지막 100줄</td><td><code>kubectl --context "$DEV" -n shop-dev logs &lt;파드이름&gt; --tail=100</code></td></tr>
+<tr><td>죽기 직전 로그</td><td><code>kubectl --context "$DEV" -n shop-dev logs &lt;파드이름&gt; --previous</code></td></tr>
+</table></div>
+<p><code>-n shop-dev</code>는 5강의 "층"을 고르는 옵션입니다.</p>
+<h2>get pods 결과 읽기</h2>
+<p>아래는 설명을 위한 예시 화면입니다.</p>
+<pre><code>NAME                           READY   STATUS             RESTARTS   AGE
+order-service-7d9f8c6b5-abcde   1/1     Running            0          2d
+order-service-7d9f8c6b5-fghij   1/1     Running            0          2d
+some-service-5c6d7e8f9-klmno   0/1     CrashLoopBackOff   15         40m</code></pre>
+<ul>
+<li><b>NAME</b>: Deployment 이름 뒤에 버전 표시와 무작위 글자가 붙습니다. 그래서 같은 서비스의 Pod 2개는 앞부분이 같고 끝만 다릅니다.</li>
+<li><b>READY</b>: <code>1/1</code>이면 준비 완료로 손님을 받는 중입니다. <code>0/1</code>이면 아직 손님을 받지 못합니다.</li>
+<li><b>STATUS</b>: <code>Running</code>은 정상입니다. <code>CrashLoopBackOff</code>는 앱이 뜨자마자 죽고, 쿠버네티스가 다시 띄우기를 반복하는 상태입니다.</li>
+<li><b>RESTARTS</b>: 다시 띄운 횟수입니다. 계속 늘어나면 앱 안에 문제가 있다는 뜻입니다. 원인은 <code>logs --previous</code>로 죽기 직전 로그를 봅니다.</li>
+<li><b>AGE</b>: 뜬 지 얼마나 됐는지입니다. 배포 직후라면 새 Pod는 AGE가 짧습니다.</li>
+</ul>
+<h2>지금 떠 있는 이미지 태그 보기</h2>
+<p>3강의 "제조 번호 비교"를 실제로 하는 명령입니다. Deployment 이름은 <code>get deploy</code>로 먼저 확인합니다.</p>
+<pre><code>kubectl --context "$DEV" -n shop-dev get deploy &lt;디플로이먼트이름&gt; \
+  -o jsonpath='{.spec.template.spec.containers[0].image}'</code></pre>
+<p>출력 끝의 태그가 내 커밋 SHA와 같으면, 주문서에는 내 코드가 적힌 것입니다. Pod가 다 바뀌었는지는 <code>get pods</code>에서 AGE와 READY로 확인합니다.</p>
+<h2>port-forward: 내 노트북과 Service를 잇는 통로</h2>
+<p>dev 안쪽 Service에 노트북에서 직접 붙고 싶을 때 씁니다. 내 노트북의 18082번 창구로 들어가면 dev의 order-svc 8082번 창구로 이어집니다. 바깥에는 막아 둔 관리용 주소, 예를 들어 Swagger 문서인 <code>/v3/api-docs</code>를 볼 때 이 방법을 씁니다.</p>
+<pre><code>kubectl --context "$DEV" -n shop-dev port-forward svc/order-svc 18082:8082
+<span class="c"># 다른 터미널에서</span>
+curl http://localhost:18082/v3/api-docs</code></pre>
+<div class="callout warn"><b>이 강에서 쓰지 않는 명령</b><code>delete</code>, <code>apply</code>, <code>edit</code>, <code>scale</code>, <code>annotate</code>, <code>rollout restart</code>는 클러스터를 바꿉니다. 특히 prod에서는 절대 직접 치지 않습니다. 7강에서 보듯 dev도 git으로 바꾸는 게 원칙입니다.</div>
+</template>
+
+<!-- ───────── 7강 ───────── -->
+<template id="t7">
+<p><b>CI/CD는 "사람 손 없이 빌드하고 배포하기"입니다.</b> CI는 코드를 합칠 때마다 자동으로 빌드·검사하는 것, CD는 그 결과를 자동으로 서버에 올리는 것입니다. 이 강의에서는 흔한 조합대로 CI는 GitHub Actions가, CD는 ArgoCD가 맡는다고 가정합니다.</p>
+<h2>GitOps: git이 정답지</h2>
+<p>4강에서 쿠버네티스는 "원하는 상태"를 지킨다고 했습니다. GitOps는 그 원하는 상태를 <b>git 저장소에 적어 두는 방식</b>입니다. 예시에서는 정답지 저장소를 <code>deploy-manifests</code>라고 부르겠습니다.</p>
+<ul>
+<li><b>deploy-manifests</b>: 서비스마다 Deployment·Service 같은 주문서가 들어 있습니다. <code>apps/&lt;서비스&gt;/base</code>에 공통 내용을, <code>overlays/dev</code>와 <code>overlays/prod</code>에 환경별 차이를 둡니다. 이 구조를 kustomize라고 부릅니다.</li>
+<li><b>ArgoCD</b>: 정답지와 실제 클러스터를 비교해서 맞추는 직원입니다. 4강의 에어컨이 한 단계 커진 것입니다. 에어컨은 희망 온도를, ArgoCD는 git에 적힌 주문서를 기준으로 삼습니다.</li>
+</ul>
+<h2>develop에 push하면 일어나는 일</h2>
+<ol class="flow">
+<li><b>GitHub Actions가 빌드합니다</b>jar를 만들고 Docker 이미지로 포장합니다.</li>
+<li><b>이미지에 커밋 SHA 태그를 붙여 레지스트리에 올립니다</b>3강의 냉동 창고입니다.</li>
+<li><b>deploy-manifests의 dev 주문서에 새 태그를 커밋합니다</b>정답지의 <code>newTag</code> 한 줄이 바뀝니다. Actions의 일은 여기서 끝납니다.</li>
+<li><b>ArgoCD가 정답지가 바뀐 것을 알아챕니다</b>몇 분마다 git을 확인하기 때문에 바로는 아닙니다.</li>
+<li><b>ArgoCD가 클러스터를 정답지에 맞춥니다 (sync)</b>Deployment의 이미지 태그가 새 SHA로 바뀝니다.</li>
+<li><b>쿠버네티스가 롤링 업데이트를 합니다</b>새 Pod가 하나씩 뜨고, 준비되면 옛 Pod가 내려갑니다.</li>
+</ol>
+<div class="callout warn"><b>Actions 초록불 뒤에도 몇 분이 남아 있습니다</b>3번까지가 Actions, 4~6번은 그 뒤에 일어납니다. 그래서 반영 확인은 Actions 결과가 아니라 떠 있는 이미지 태그와 Pod 교체로 합니다.</div>
+<h2>dev와 prod는 다르게 움직입니다</h2>
+<div class="tbl"><table>
+<tr><th></th><th>dev</th><th>prod</th></tr>
+<tr><td>sync 방식</td><td>자동. 정답지가 바뀌면 알아서 맞춘다</td><td>수동. 사람이 ArgoCD 화면에서 Sync를 누른다</td></tr>
+<tr><td>selfHeal</td><td>켜져 있다</td><td>수동 sync 앱은 자동으로 되돌리지 않는다</td></tr>
+<tr><td>전파 앞당기기</td><td>refresh 신호를 보내 확인을 앞당길 수 있다</td><td>하지 않는다</td></tr>
+</table></div>
+<p><b>selfHeal은 "누가 손으로 바꾸면 정답지대로 되돌리기"입니다.</b> 누군가 dev에서 <code>kubectl edit</code>으로 Pod 수를 1개로 줄여도, ArgoCD가 git에 적힌 2개로 곧 되돌립니다. 그래서 바꾸고 싶으면 클러스터가 아니라 git을 고칩니다.</p>
+<h2>ArgoCD 화면의 두 가지 상태</h2>
+<ul>
+<li><b>Sync 상태</b>: <code>Synced</code>는 클러스터가 정답지와 같다는 뜻, <code>OutOfSync</code>는 다르다는 뜻입니다.</li>
+<li><b>Health 상태</b>: <code>Healthy</code>는 정상, <code>Progressing</code>은 교체 중, <code>Degraded</code>는 문제가 있다는 뜻입니다.</li>
+</ul>
+<div class="callout"><b>Synced인데 반영이 안 됐다?</b>ArgoCD가 아직 새 정답지를 읽지 않았으면, 옛 정답지 기준으로 Synced라고 보일 수 있습니다. 그래서 Synced 표시만 믿지 말고 어떤 커밋 기준인지, 떠 있는 Pod의 이미지가 무엇인지 함께 봅니다.</div>
+</template>
+
+<!-- ───────── 8강 ───────── -->
+<template id="t8">
+<p>지금까지 배운 것을 한 줄로 이으면 이렇습니다. 내가 develop에 push한 커밋 하나가 dev 파드로 뜨기까지를 따라가며, 단계마다 <b>어디서 확인하는지</b>를 붙여 보겠습니다.</p>
+<div class="tbl"><table>
+<tr><th>단계</th><th>무슨 일이 일어나나</th><th>어디서 확인하나</th></tr>
+<tr><td>push</td><td>내 커밋이 develop에 올라간다</td><td><code>git log -1 --format=%h</code>로 내 SHA를 적어 둔다</td></tr>
+<tr><td>빌드</td><td>Actions가 jar와 이미지를 만든다</td><td>GitHub Actions 탭이 초록불인지</td></tr>
+<tr><td>정답지 갱신</td><td>deploy-manifests dev 주문서에 새 태그가 커밋된다</td><td>deploy-manifests 최근 커밋에 내 SHA가 보이는지</td></tr>
+<tr><td>sync</td><td>ArgoCD가 Deployment 이미지를 바꾼다</td><td>ArgoCD 화면, 또는 6강의 jsonpath 명령</td></tr>
+<tr><td>교체</td><td>새 Pod가 뜨고 옛 Pod가 내려간다</td><td><code>get pods</code>에서 AGE가 짧은 Pod가 모두 READY인지</td></tr>
+<tr><td>기동</td><td>Spring Boot가 다 뜬다</td><td><code>logs</code>에 <code>Started …Application</code>이 찍혔는지</td></tr>
+<tr><td>스모크</td><td>실제 요청이 잘 되는지</td><td>배포 전에 받아 둔 응답과 같은 요청을 보내 비교</td></tr>
+</table></div>
+<h2>어디서 막혔는지 알아보는 법</h2>
+<div class="tbl"><table>
+<tr><th>보이는 증상</th><th>뜻</th><th>먼저 볼 곳</th></tr>
+<tr><td>Actions가 빨간불</td><td>빌드나 이미지 만들기가 실패</td><td>Actions 로그</td></tr>
+<tr><td><code>ImagePullBackOff</code></td><td>냉동 창고에서 도시락을 못 꺼내 옴. 태그가 없거나 틀렸거나 권한 문제</td><td><code>describe pod</code> 아래쪽 Events</td></tr>
+<tr><td><code>CrashLoopBackOff</code></td><td>앱이 뜨자마자 죽는 것을 반복</td><td><code>logs --previous</code></td></tr>
+<tr><td><code>Pending</code></td><td>Pod를 띄울 자리가 없음</td><td><code>describe pod</code>의 Events</td></tr>
+<tr><td>다 Running인데 옛 태그</td><td>ArgoCD가 아직 정답지를 반영하지 않음</td><td>ArgoCD 화면의 sync 상태와 커밋</td></tr>
+</table></div>
+<div class="callout warn"><b>흔한 사고: 컴파일은 됐는데 파드가 계속 죽는다</b>CI가 테스트 없이 빌드만 하면, 스프링 빈 등록에 실패하는 코드도 그대로 통과해 dev 파드가 <code>CrashLoopBackOff</code>에 빠질 수 있습니다. 빌드 성공은 "도시락이 포장됐다"까지만 보장합니다. "데웠을 때 먹을 수 있다"는 기동 로그와 스모크로 확인합니다.</div>
+<h2>마무리 체크리스트</h2>
+<ol>
+<li>떠 있는 이미지 태그가 내 커밋 SHA와 같다.</li>
+<li>새 Pod가 모두 READY이고, 옛 Pod는 사라졌다.</li>
+<li>기동 로그에 <code>Started</code>가 찍혔다.</li>
+<li>스모크 요청 결과가 기대와 같다.</li>
+</ol>
+<p>이 네 줄을 확인하면 "배포했다"가 아니라 "<b>반영을 확인했다</b>"고 말할 수 있습니다.</p>
+</template>
+
+<!-- ───────── 심화 1 ───────── -->
+<template id="t9">
+<p>심화 과정은 「후니의 쉽게 쓴 시스코 네트워킹」(2007년)에서 백엔드 개발자에게 필요한 부분을 골라, 지금 클라우드 환경과 이어서 정리한 것입니다. 책이 오래돼서 지금과 달라진 내용은 따로 표시했습니다.</p>
+<h2>LAN과 WAN</h2>
+<ul>
+<li><b>LAN</b>은 사무실이나 집처럼 한정된 공간 안의 네트워크입니다. PC 30대를 사무실 안에서 묶는 것이 LAN 구축입니다.</li>
+<li><b>WAN</b>은 멀리 떨어진 곳끼리 잇는 네트워크입니다. 서울 본사와 부산 지사를 잇거나, 집에서 인터넷에 나가는 것도 넓게 보면 WAN입니다.</li>
+</ul>
+<p>클라우드의 VPC는 사실상 가상 LAN이고, 리전과 리전 사이는 WAN입니다. 같은 VPC 안은 빠르고, 리전을 넘으면 지연이 확 늘어나는 감각이 여기서 나옵니다.</p>
+<h2>이더넷: 눈치껏 말하는 규칙</h2>
+<p>이더넷은 LAN을 만드는 방식 중 하나이고, 지금은 사실상 표준입니다. 책은 초창기 이더넷이 쓰던 <b>CSMA/CD</b>를 설명합니다.</p>
+<ol>
+<li>선로가 조용한지 먼저 듣습니다.</li>
+<li>조용하면 보냅니다.</li>
+<li>둘이 동시에 보내 부딪치면, 각자 <b>무작위 시간만큼</b> 기다렸다 다시 보냅니다.</li>
+</ol>
+<p>회의실에서 두 사람이 동시에 말을 꺼냈다가 "먼저 하세요" 하고 잠깐 쉬는 것과 같습니다. 둘이 똑같은 시간만 쉬면 또 부딪치니, 쉬는 시간을 무작위로 정합니다.</p>
+<div class="callout"><b>백엔드와 이어지는 점</b>HTTP 요청을 재시도할 때 기다리는 시간을 점점 늘리고 무작위 값을 섞는 방식(지수 백오프와 지터)이 바로 이 발상입니다.</div>
+<div class="callout warn"><b>2007년 책과 지금</b>지금 유선 이더넷은 스위치로 연결하고 보내기와 받기를 동시에 하므로 충돌이 사실상 없습니다. CSMA/CD는 거의 쓰이지 않고, 속도도 책의 10Mbps가 아니라 1G~100G가 흔합니다. 책에 나오는 토큰링도 지금은 쓰지 않습니다.</div>
+<h2>MAC 주소: 랜카드의 주민번호</h2>
+<p>MAC 주소는 랜카드에 새겨진 <b>48비트</b> 주소입니다. 16진수 12자리로 씁니다.</p>
+<pre><code>3C:22:FB:1A:4E:07
+└─ 앞 24비트 ─┘└─ 뒤 24비트 ─┘
+   제조사 코드(OUI)   제조사가 매긴 일련번호</code></pre>
+<p>IP 주소는 바뀔 수 있는 집 주소이고, MAC 주소는 랜카드에 붙은 이름표입니다. 같은 LAN 안에서 실제로 데이터를 건넬 때는 MAC 주소를 씁니다.</p>
+<div class="callout warn"><b>책과 다른 점</b>책은 MAC 주소가 전 세계에서 유일하다고 합니다. 지금은 스마트폰이 사생활 보호를 위해 MAC을 무작위로 바꾸고, 가상 머신과 컨테이너도 가상 MAC을 씁니다. "대체로 유일하게 만들지만 꼭 그렇지는 않다"가 맞습니다.</div>
+<h2>ARP: "이 IP 가진 분 누구세요?"</h2>
+<p>내가 아는 건 상대의 IP인데, 실제로 건네려면 MAC이 필요합니다. 그래서 LAN 전체에 "192.168.0.10 가진 분, MAC 알려 주세요" 하고 외칩니다. 해당 장비만 자기 MAC을 알려 줍니다. 이것이 <b>ARP</b>입니다.</p>
+<p>목적지가 다른 네트워크에 있으면 직접 찾을 수 없으므로, 기본 게이트웨이인 라우터의 MAC으로 보냅니다. 라우터가 받아서 대신 전달합니다.</p>
+<h2>유니캐스트 · 브로드캐스트 · 멀티캐스트</h2>
+<div class="tbl"><table>
+<tr><th>방식</th><th>받는 쪽</th><th>책의 비유</th></tr>
+<tr><td>유니캐스트</td><td>한 대</td><td>받는 사람 주소를 적은 편지</td></tr>
+<tr><td>브로드캐스트</td><td>같은 네트워크의 모두</td><td>이장님 마이크 방송. 듣기 싫어도 다 듣는다</td></tr>
+<tr><td>멀티캐스트</td><td>가입한 그룹만</td><td>시세 정보를 가입자에게만 한 번에 보내기</td></tr>
+</table></div>
+<p><b>브로드캐스트는 비쌉니다.</b> 유니캐스트는 랜카드가 "내 것 아님" 하고 바로 버리지만, 브로드캐스트는 모든 장비가 CPU까지 올려 확인해야 합니다. 그래서 브로드캐스트가 많으면 네트워크 전체가 느려집니다. ARP 질문이 대표적인 브로드캐스트이고, 라우터는 브로드캐스트를 다른 네트워크로 넘기지 않습니다.</p>
+<div class="callout"><b>백엔드와 이어지는 점</b>클라우드 VPC는 대부분 브로드캐스트와 멀티캐스트를 막아 둡니다. 그래서 "여러 서버에 한 번에 알리기"는 네트워크가 아니라 Kafka나 Redis Pub/Sub 같은 애플리케이션 쪽에서 합니다. 멀티캐스트의 발상이 메시지 큐의 구독으로 옮겨 간 것입니다.</div>
+</template>
+
+<!-- ───────── 심화 2 ───────── -->
+<template id="t10">
+<h2>프로토콜: 통신의 약속</h2>
+<p>프로토콜은 컴퓨터끼리 대화하려고 정한 약속입니다. 한국어만 아는 사람과 프랑스어만 아는 사람은 대화할 수 없듯, 같은 프로토콜을 써야 통신이 됩니다. HTTP, gRPC, Kafka 프로토콜도 모두 양쪽이 같은 약속을 지켜야 동작한다는 점에서 API 계약과 같습니다.</p>
+<p>2007년 책은 TCP/IP 말고도 IPX, AppleTalk를 소개하지만, 지금은 사라졌고 사실상 TCP/IP만 남았습니다.</p>
+<h2>왜 계층으로 나눴을까</h2>
+<p>ISO는 통신 과정을 7개 계층으로 나눈 OSI 모델을 만들었습니다. 나눈 이유는 세 가지입니다.</p>
+<ul>
+<li><b>흐름이 보입니다</b>: 데이터가 어떤 단계를 거치는지 한눈에 봅니다.</li>
+<li><b>문제를 좁힐 수 있습니다</b>: "어느 층에서 막혔나"를 차례로 확인합니다.</li>
+<li><b>회사가 달라도 맞물립니다</b>: 층마다 약속을 지키면 다른 회사 장비끼리도 연결됩니다.</li>
+</ul>
+<h2>택배로 보는 7계층</h2>
+<p>보내는 쪽은 위에서 아래로 내려가며 포장을 한 겹씩 씌우고, 받는 쪽은 아래에서 위로 한 겹씩 벗깁니다. 이것을 <b>캡슐화</b>라고 합니다.</p>
+<div class="tbl"><table>
+<tr><th>계층</th><th>택배 비유</th><th>예</th><th>장비</th></tr>
+<tr><td>7 응용</td><td>보낼 물건 자체</td><td>HTTP, DNS</td><td>L7 로드밸런서, Ingress</td></tr>
+<tr><td>6 표현</td><td>물건을 정해진 형식으로 포장</td><td>암호화, 인코딩</td><td></td></tr>
+<tr><td>5 세션</td><td>주고받는 대화 관리</td><td>연결 유지</td><td></td></tr>
+<tr><td>4 전송</td><td>상자에 "몇 번 창구" 적기, 분실 확인</td><td>TCP, UDP, 포트</td><td>L4 로드밸런서</td></tr>
+<tr><td>3 네트워크</td><td>송장에 주소 적고 경로 고르기</td><td>IP, 라우팅</td><td>라우터</td></tr>
+<tr><td>2 데이터링크</td><td>동네 안 집 찾아 건네기</td><td>이더넷, MAC</td><td>스위치</td></tr>
+<tr><td>1 물리</td><td>트럭과 도로</td><td>케이블, 전파</td><td>케이블, 허브</td></tr>
+</table></div>
+<p>포장지 한 겹마다 헤더라는 정보가 붙습니다. 그래서 회선 속도가 100Mbps여도 실제로 옮기는 데이터는 그보다 적습니다.</p>
+<h2>실제 인터넷은 4계층으로 본다</h2>
+<p>OSI는 교과서용 모델이고, 실제 인터넷은 더 단순한 TCP/IP 4계층으로 설명합니다.</p>
+<div class="tbl"><table>
+<tr><th>TCP/IP 4계층</th><th>OSI로는</th><th>예</th></tr>
+<tr><td>응용</td><td>5·6·7</td><td>HTTP, DNS, TLS</td></tr>
+<tr><td>전송</td><td>4</td><td>TCP, UDP</td></tr>
+<tr><td>인터넷</td><td>3</td><td>IP</td></tr>
+<tr><td>네트워크 접근</td><td>1·2</td><td>이더넷, 와이파이</td></tr>
+</table></div>
+<p>TLS가 OSI 몇 계층이냐는 교재마다 답이 다릅니다. 실제 구조와 딱 맞지 않는 모델이라 생기는 일이니, 외우기보다 "TCP 위, HTTP 아래"로 기억하면 됩니다.</p>
+<h2>쿠버네티스 부품을 계층으로 보면</h2>
+<ul>
+<li><b>Service는 4계층</b>입니다. IP와 포트만 보고 Pod에 나눠 줍니다. 요청 내용은 보지 않습니다.</li>
+<li><b>Ingress는 7계층</b>입니다. HTTP 요청의 도메인과 경로까지 읽고 어느 Service로 보낼지 정합니다. 그래서 <code>/api</code>는 이쪽, <code>/admin</code>은 저쪽 같은 규칙을 만들 수 있습니다.</li>
+</ul>
+<h2>층을 따라 장애 좁히기</h2>
+<p>책은 메일이 안 될 때 먼저 ping을 쳐 보라고 합니다. ping이 되면 3계층 아래는 정상이니 위쪽만 보면 됩니다. 백엔드 개발자도 아래에서 위로 올라가며 확인합니다.</p>
+<pre><code>ping 10.0.1.5                 <span class="c"># 3계층: 주소까지 닿나 (클라우드는 막혀 있을 수 있음)</span>
+nc -zv 10.0.1.5 8082          <span class="c"># 4계층: 그 포트로 TCP 연결이 되나</span>
+curl -v http://10.0.1.5:8082/  <span class="c"># 7계층: HTTP 응답이 오나</span></code></pre>
+<p>4계층까지 되는데 7계층에서 실패하면 네트워크가 아니라 앱이나 요청 내용을 봅니다.</p>
+</template>
+
+<!-- ───────── 심화 3 ───────── -->
+<template id="t11">
+<h2>허브: 모두에게 소리치는 장비</h2>
+<p>허브는 한 포트로 들어온 신호를 나머지 모든 포트로 똑같이 복사합니다. 연결된 PC 모두가 한 줄짜리 도로를 같이 쓰는 셈이라, 한 순간에 한 대만 보낼 수 있고 속도도 나눠 씁니다. 이렇게 서로 부딪칠 수 있는 범위를 <b>충돌 도메인</b>이라고 합니다.</p>
+<p>허브는 지금 거의 쓰지 않지만, "같은 구간의 모두가 내 데이터를 본다"는 감각은 브로드캐스트를 이해하는 바탕이 됩니다.</p>
+<h2>스위치: 포트마다 따로 길을 내는 장비</h2>
+<p>스위치는 <b>포트마다 충돌 도메인을 나눕니다.</b> 1번과 2번 포트가 대화하는 동안 3번과 4번도 동시에 대화할 수 있습니다. 8포트 스위치는 8차선 도로와 같습니다. 원조는 브리지였고, 스위치는 이것을 전용 칩으로 빠르게 만든 것입니다.</p>
+<p>그래도 모든 PC가 서버 한 대에 몰리면 그 서버 포트가 병목입니다. 차선이 아무리 많아도 목적지 주차장 입구가 하나면 막힙니다.</p>
+<h2>스위치가 하는 다섯 가지 일</h2>
+<div class="tbl"><table>
+<tr><th>기능</th><th>하는 일</th></tr>
+<tr><td>학습 (Learning)</td><td>들어온 프레임의 <b>출발지</b> MAC과 포트를 MAC 테이블에 적는다</td></tr>
+<tr><td>뿌리기 (Flooding)</td><td>목적지를 모르거나 브로드캐스트면, 들어온 포트만 빼고 전부 보낸다</td></tr>
+<tr><td>전달 (Forwarding)</td><td>목적지를 알면 그 포트로만 보낸다</td></tr>
+<tr><td>거르기 (Filtering)</td><td>출발지와 목적지가 같은 쪽에 있으면 넘기지 않는다</td></tr>
+<tr><td>잊기 (Aging)</td><td>한동안(보통 300초) 소식이 없으면 표에서 지운다</td></tr>
+</table></div>
+<p>새로 온 집배원과 같습니다. 처음엔 누가 어디 사는지 몰라 동네 전체에 돌리고, 답장이 오는 걸 보며 "이 사람은 3번 골목"이라고 수첩에 적습니다. 다음부터는 3번 골목으로만 갑니다. 오래 소식 없는 사람은 이사 갔을지 모르니 지웁니다.</p>
+<div class="callout"><b>백엔드와 이어지는 점</b>도커의 <code>docker0</code>, 쿠버네티스 노드 안의 브리지는 이 스위치를 소프트웨어로 만든 것입니다. 컨테이너가 옮겨 간 직후 잠깐 통신이 안 되는 건, 수첩(MAC·ARP 기록)에 옛 위치가 남아 있어서일 때가 있습니다.</div>
+<h2>루프와 스패닝 트리</h2>
+<p>장애에 대비하려고 스위치 두 대를 케이블 두 줄로 이으면, 오히려 네트워크 전체가 멈출 수 있습니다. 브로드캐스트가 두 길을 따라 끝없이 돌며 불어나기 때문입니다. 이것을 <b>루프</b>라고 합니다.</p>
+<p><b>스패닝 트리(STP)</b>는 길이 여러 개면 하나만 살리고 나머지는 비상용으로 잠가 둡니다. 쓰던 길이 끊기면 잠가 둔 길을 엽니다. "이중화하면 무조건 안전하다"가 틀릴 수 있다는 좋은 예입니다.</p>
+<div class="callout warn"><b>2007년 책과 지금</b>원조 STP는 복구에 수십 초가 걸렸습니다. 지금은 수 초 안에 복구하는 RSTP와, 여러 링크를 하나처럼 묶는 방식이 주류입니다. 클라우드 VPC는 이 계층을 사용자에게 보여 주지 않아 직접 다룰 일은 거의 없습니다.</div>
+<h2>충돌 도메인과 브로드캐스트 도메인</h2>
+<div class="tbl"><table>
+<tr><th></th><th>충돌 도메인</th><th>브로드캐스트 도메인</th></tr>
+<tr><td>뜻</td><td>서로 부딪칠 수 있는 범위</td><td>브로드캐스트가 닿는 범위</td></tr>
+<tr><td>누가 나누나</td><td>스위치 (포트마다)</td><td>라우터</td></tr>
+</table></div>
+<p>스위치만으로 큰 망을 만들면 브로드캐스트가 망 전체에 퍼집니다. 책은 독일의 PC가 켜질 때 외친 소리가 내 PC까지 들리는 상황을 예로 듭니다. 그래서 망을 적당한 크기로 잘라 라우터로 잇습니다. 클라우드에서 VPC를 서브넷으로 나누는 것도 같은 이유입니다.</p>
+<h2>VLAN: 스위치 한 대를 여러 대처럼</h2>
+<p>VLAN은 스위치 한 대 안을 논리적으로 여러 스위치로 나눠, <b>브로드캐스트 도메인을 분리</b>합니다. 책은 스위치 안에 색이 다른 스위치 세 대가 들어 있다고 그립니다.</p>
+<ul>
+<li>인사팀 직원이 생산팀 자리로 옮겨도, 꽂은 포트의 VLAN만 인사팀으로 바꾸면 인사팀 망을 그대로 씁니다.</li>
+<li><b>VLAN이 다르면 같은 스위치에 꽂혀 있어도 라우터를 거쳐야 통신합니다.</b> 이것이 장애 추론의 출발점입니다.</li>
+<li><b>트렁크</b>는 링크 하나로 여러 VLAN을 함께 나르는 길입니다. 모든 팀이 같이 타는 셔틀버스이고, 프레임마다 어느 VLAN인지 이름표(802.1Q 태그)를 붙여 구분합니다.</li>
+</ul>
+<p>VPC의 서브넷 분리, 쿠버네티스 Namespace별 네트워크 정책도 "구역을 나누고, 구역 사이는 허락된 길로만"이라는 같은 발상입니다.</p>
+</template>
+
+<!-- ───────── 심화 4 ───────── -->
+<template id="t12">
+<h2>IP 주소는 32개의 0과 1</h2>
+<p>IPv4 주소는 32비트입니다. 사람이 읽기 쉽게 8비트씩 네 덩어리로 끊어 십진수로 씁니다. 한 덩어리는 8비트라서 0부터 255까지입니다.</p>
+<pre><code>192      .168      .1        .100
+11000000  10101000  00000001  01100100</code></pre>
+<p>만들 수 있는 주소는 2의 32제곱, 약 43억 개입니다. 인터넷 장비보다 적어서 이미 바닥났고, 그래서 사설 IP와 NAT, 그리고 128비트짜리 IPv6가 쓰입니다.</p>
+<h3>이진수 바꾸기</h3>
+<p>자리마다 128, 64, 32, 16, 8, 4, 2, 1의 값을 갖습니다. 켜진 자리의 값을 더하면 십진수입니다.</p>
+<pre><code>210 = 128 + 64 + 16 + 2  →  1101 0010
+255 = 모든 자리 켜짐       →  1111 1111</code></pre>
+<h2>네트워크 부분과 호스트 부분</h2>
+<p>IP 주소는 앞쪽 <b>네트워크 부분</b>과 뒤쪽 <b>호스트 부분</b>으로 나뉩니다. 전화번호의 지역번호와 개인 번호 같습니다. 같은 네트워크 안의 장비는 앞부분이 같고 뒷부분만 다릅니다. 라우터는 앞부분만 보고 길을 고릅니다.</p>
+<p>어디까지가 앞부분인지 알려 주는 것이 <b>서브넷 마스크</b>입니다. 1인 자리가 네트워크 부분, 0인 자리가 호스트 부분입니다. 1은 반드시 왼쪽부터 연달아 나와야 합니다.</p>
+<pre><code>/24 = 255.255.255.0   = 11111111.11111111.11111111.00000000
+/26 = 255.255.255.192 = 11111111.11111111.11111111.11000000</code></pre>
+<p><code>/26</code>은 "앞 26비트가 네트워크 부분"이라는 뜻입니다. 지금은 이 표기를 주로 씁니다.</p>
+<h2>클래스에서 CIDR로</h2>
+<p>책은 주소를 첫 덩어리 값으로 나누는 클래스 체계를 설명합니다.</p>
+<div class="tbl"><table>
+<tr><th>클래스</th><th>첫 덩어리</th><th>기본 마스크</th><th>네트워크당 장비 수</th></tr>
+<tr><td>A</td><td>1~126</td><td>/8</td><td>약 1,677만</td></tr>
+<tr><td>B</td><td>128~191</td><td>/16</td><td>65,534</td></tr>
+<tr><td>C</td><td>192~223</td><td>/24</td><td>254</td></tr>
+</table></div>
+<div class="callout warn"><b>2007년 책과 지금</b>클래스 체계는 1993년에 CIDR로 바뀌었습니다. 클래스 단위로만 나누면 주소 낭비가 심해서, 지금은 <code>/숫자</code>로 경계를 자유롭게 정합니다. <code>10.0.0.0/16</code>은 "A 클래스"가 아니라 그냥 /16입니다. 다만 호스트 수를 세는 공식은 그대로 씁니다.</div>
+<h2>사설 IP 대역</h2>
+<p>인터넷에 나가지 않는 내부 전용 주소입니다. 회사마다, 집마다 같은 대역을 써도 됩니다. 밖으로 나갈 때는 NAT가 공인 IP로 바꿔 줍니다.</p>
+<pre><code>10.0.0.0/8        <span class="c"># 클라우드 VPC에서 흔함</span>
+172.16.0.0/12     <span class="c"># 172.16 ~ 172.31</span>
+192.168.0.0/16    <span class="c"># 집 공유기에서 흔함</span></code></pre>
+<h2>AND 연산으로 네트워크 주소 찾기</h2>
+<p>IP와 마스크를 자리마다 AND 하면 네트워크 주소가 나옵니다. AND는 둘 다 1일 때만 1입니다. 192.168.1.100/26이 어느 네트워크인지 마지막 덩어리만 계산해 보겠습니다.</p>
+<pre><code>  100  = 0110 0100
+  192  = 1100 0000   (마스크 /26의 마지막 덩어리)
+  AND  = 0100 0000 = 64
+→ 192.168.1.100 은 192.168.1.64/26 네트워크에 속한다</code></pre>
+<p>보안 그룹이나 방화벽 규칙의 <code>10.0.1.0/24</code>에 어떤 IP가 포함되는지 판단하는 것도 이 계산입니다.</p>
+<h2>서브넷 나누기 순서</h2>
+<ol>
+<li>서브넷 하나에 필요한 장비 수를 셉니다.</li>
+<li>2의 h제곱 빼기 2가 그 수 이상이 되는 가장 작은 h를 찾습니다. 2를 빼는 이유는 아래에 있습니다. h가 호스트 비트 수입니다.</li>
+<li>32에서 h를 빼면 프리픽스 길이입니다.</li>
+<li>블록 크기는 2의 h제곱입니다. 서브넷은 0부터 블록 크기만큼씩 시작합니다.</li>
+<li>각 블록의 첫 주소는 <b>네트워크 주소</b>, 마지막 주소는 <b>브로드캐스트 주소</b>라서 장비에 줄 수 없습니다. 그래서 2를 뺍니다.</li>
+</ol>
+<h3>예제: 192.168.1.0/26</h3>
+<div class="tbl"><table>
+<tr><th>서브넷</th><th>네트워크 주소</th><th>쓸 수 있는 범위</th><th>브로드캐스트</th></tr>
+<tr><td>1</td><td>192.168.1.0</td><td>.1 ~ .62</td><td>.63</td></tr>
+<tr><td>2</td><td>192.168.1.64</td><td>.65 ~ .126</td><td>.127</td></tr>
+<tr><td>3</td><td>192.168.1.128</td><td>.129 ~ .190</td><td>.191</td></tr>
+<tr><td>4</td><td>192.168.1.192</td><td>.193 ~ .254</td><td>.255</td></tr>
+</table></div>
+<p>호스트 비트가 6개라 블록 크기는 64이고, 서브넷마다 장비 62대를 둘 수 있습니다. 4개 블록 × 64 = 256으로 /24 하나와 딱 맞습니다.</p>
+<div class="callout"><b>클라우드에서는 조금 더 뺀다</b>클라우드는 서브넷마다 게이트웨이, DNS 같은 용도로 주소 몇 개를 미리 예약합니다. 예를 들어 AWS는 서브넷마다 5개를 예약해서 /26에서 실제로 쓸 수 있는 주소는 59개입니다. 예약 개수는 클라우드마다 다르니 서브넷을 잡을 때 여유를 둡니다.</div>
+<h2>기본 게이트웨이와 DHCP</h2>
+<ul>
+<li><b>기본 게이트웨이</b>: 목적지가 내 네트워크에 없을 때 보내는 곳입니다. 보통 그 네트워크의 라우터 주소이고, 집 안에서 찾던 사람이 없을 때 나가는 현관문입니다.</li>
+<li><b>DHCP</b>: 장비가 켜질 때 "주소 하나 주세요" 하고 외치면, DHCP 서버가 비어 있는 주소와 게이트웨이를 알려 줍니다. 다 쓰고 나면 회수합니다. 집 공유기와 클라우드 서버가 IP를 자동으로 받는 방식입니다.</li>
+</ul>
+</template>
+<!-- ───────── 심화 5 ───────── -->
+<template id="t13">
+<p><b>라우터는 네트워크와 네트워크를 잇는 길 안내원입니다.</b> 스위치가 한 동네 안에서 집을 찾아 주는 집배원이라면, 라우터는 다른 동네로 가는 길을 골라 주는 교차로 안내원입니다. OSI로는 3계층, IP 주소를 보고 움직입니다.</p>
+<p>라우터가 하는 일은 두 가지입니다.</p>
+<ul>
+<li><b>경로 결정</b>: 이 패킷을 어느 쪽으로 보내야 목적지에 가까워지는지 고릅니다.</li>
+<li><b>전달</b>: 고른 쪽 출구로 실제로 패킷을 넘깁니다.</li>
+</ul>
+<h2>운반되는 것과 길을 찾는 것</h2>
+<p>책은 이름이 비슷한 두 용어를 자동차에 비유해 구분합니다.</p>
+<div class="tbl"><table>
+<tr><th>용어</th><th>비유</th><th>예</th></tr>
+<tr><td>라우티드 프로토콜</td><td>승객. 실려 가는 쪽</td><td>IP</td></tr>
+<tr><td>라우팅 프로토콜</td><td>운전기사. 길을 찾는 쪽</td><td>OSPF, BGP</td></tr>
+<tr><td>라우터</td><td>자동차</td><td></td></tr>
+<tr><td>라우팅 테이블</td><td>운전기사의 길 메모장</td><td></td></tr>
+</table></div>
+<h2>라우팅 테이블: 목적지별 출구 표</h2>
+<p>라우팅 테이블은 "이 네트워크로 가려면 이 출구, 다음은 이 라우터"를 적은 표입니다. 패킷이 오면 목적지 주소와 가장 구체적으로 맞는 줄을 찾아 그쪽으로 보냅니다. <b>맞는 줄이 하나도 없으면 패킷은 버려집니다.</b></p>
+<pre><code><span class="c"># 클라우드 VPC 라우팅 테이블의 전형적인 모양 (예시)</span>
+목적지           다음으로 보낼 곳
+10.0.0.0/16      local            <span class="c"># VPC 안끼리는 바로</span>
+0.0.0.0/0        NAT 게이트웨이     <span class="c"># 나머지는 전부 밖으로</span></code></pre>
+<h2>디폴트 라우트: 길 잃은 패킷의 보호소</h2>
+<p><code>0.0.0.0/0</code>은 "어떤 목적지든"이라는 뜻입니다. 다른 줄과 하나도 맞지 않는 패킷은 모두 이 길로 갑니다. 책은 길 잃은 양을 다 받아 주는 미아 보호소에 비유합니다.</p>
+<p>집 PC의 <b>기본 게이트웨이</b>가 바로 이것입니다. 내 네트워크 밖으로 가는 건 전부 공유기에 맡깁니다. 서버나 Pod에서 외부 API 호출이 타임아웃 나면, 밖으로 나가는 이 경로가 빠졌는지도 의심해 볼 수 있습니다.</p>
+<h2>정적 라우팅과 동적 라우팅</h2>
+<div class="tbl"><table>
+<tr><th></th><th>정적(스태틱)</th><th>동적(다이내믹)</th></tr>
+<tr><td>누가 경로를 넣나</td><td>사람이 직접</td><td>라우터끼리 정보를 주고받아 자동으로</td></tr>
+<tr><td>장애가 나면</td><td>스스로 못 돌아간다</td><td>다른 길로 알아서 돌아간다</td></tr>
+<tr><td>부담</td><td>가볍고 예측 가능</td><td>CPU·메모리를 더 쓴다</td></tr>
+<tr><td>책의 비유</td><td>"부산은 무조건 비행기". 결항해도 공항으로 간다</td><td>결항이면 기차, 안 되면 자동차</td></tr>
+</table></div>
+<p>동적 라우팅은 다시 두 방식으로 나뉩니다.</p>
+<ul>
+<li><b>디스턴스 벡터</b>: 이웃에게서 들은 "어디까지 몇 칸"만 알고, 소식을 이웃에서 이웃으로 릴레이합니다. 단순하지만 변화가 퍼지는 데 오래 걸립니다. 예: RIP</li>
+<li><b>링크 스테이트</b>: 각 라우터가 망 전체 지도를 갖고, 지도 위에서 최단 경로를 계산합니다(SPF). 변화가 빨리 반영되는 대신 계산 부담이 큽니다. 예: OSPF</li>
+</ul>
+<p>경로가 바뀐 뒤 모든 라우터가 새 경로에 합의하기까지 걸리는 시간을 <b>수렴</b>이라고 합니다. "잠깐 끊겼다가 돌아왔다"는 장애는 이 수렴 시간인 경우가 많습니다.</p>
+<h2>AS와 BGP: 인터넷은 회사들의 연합</h2>
+<p>한 회사나 통신사가 관리하는 라우터 묶음을 AS라고 합니다. AS 안에서는 OSPF 같은 내부용 라우팅 프로토콜을 쓰고, AS와 AS 사이 곧 인터넷 전체는 <b>BGP</b> 하나로 길을 주고받습니다.</p>
+<div class="callout"><b>2007년 책과 지금</b>책에 나오는 IGRP는 단종됐고 RIP도 실무에서 거의 쓰지 않습니다. 지금 회사 내부망은 OSPF가 주류이고, 인터넷은 BGP입니다. 백엔드 개발자가 이 프로토콜을 직접 설정할 일은 거의 없지만, 클라우드 라우팅 테이블을 읽는 감각은 그대로 쓰입니다.</div>
+<h2>ping과 traceroute: 어디서 막혔나</h2>
+<ul>
+<li><b>ping</b>은 "살아 있니?" 하고 ICMP 메시지를 보내 답이 오는지 봅니다. 답이 오면 3계층까지는 길이 열려 있다는 뜻입니다.</li>
+<li><b>traceroute</b>는 패킷의 수명값인 TTL을 1, 2, 3으로 하나씩 늘려 보냅니다. 수명이 다한 지점의 라우터가 "여기서 죽었어요"라고 알려 오므로, 그 답을 모으면 지나간 길과 구간별 시간이 나옵니다. TTL은 원래 길을 잃고 빙빙 도는 패킷을 없애려고 만든 값입니다.</li>
+</ul>
+<p><b>출발지가 다르면 결과도 다릅니다.</b> 라우터끼리 ping은 되는데 뒤쪽 PC에서는 안 되는 일이 있습니다. 출발지 주소가 달라서 돌아오는 길이나 허용 규칙이 다르기 때문입니다. "노드에서는 되는데 Pod에서는 안 된다"도 같은 구조입니다.</p>
+<div class="callout warn"><b>클라우드에서 ping이 안 된다고 장애는 아닙니다</b>클라우드는 보안 때문에 ICMP를 막아 두는 경우가 많습니다. 그래서 실제 쓰는 포트로 직접 붙어 봅니다.</div>
+<pre><code>nc -zv 10.0.1.5 5432        <span class="c"># 5432 포트로 TCP 연결이 되는지</span>
+curl -v https://example.com <span class="c"># HTTP까지 가는지, 어디서 멈추는지</span></code></pre>
+</template>
+
+<!-- ───────── 심화 6 ───────── -->
+<template id="t14">
+<p>이 강은 "누구를 들여보낼지"와 "주소를 어떻게 바꿔 내보낼지"를 다룹니다. 앞에서 배운 ACG·보안 그룹, NAT가 장비 안에서 실제로 어떻게 동작하는지 보는 강입니다.</p>
+<h2>액세스 리스트(ACL): 문지기의 출입 명부</h2>
+<p>ACL은 어떤 트래픽을 통과시키고 어떤 트래픽을 막을지 적은 규칙표입니다. 책은 손님마다 어디까지 들여보낼지 적힌 명부를 든 문지기에 비유합니다.</p>
+<ul>
+<li><b>스탠더드 ACL</b>: 출발지 주소 하나만 봅니다.</li>
+<li><b>익스텐디드 ACL</b>: 출발지, 목적지, 프로토콜, 포트까지 봅니다. "10.0.1.0/24에서 오는 TCP 5432만 허용" 같은 규칙이 이쪽입니다.</li>
+</ul>
+<h2>ACL에서 꼭 기억할 규칙</h2>
+<ol>
+<li><b>위에서부터 차례로 보고, 처음 맞는 줄에서 판정이 끝납니다.</b> 첫 줄이 PC 한 대를 막고 둘째 줄이 그 PC가 속한 대역 전체를 허용해도, 그 PC는 첫 줄에서 이미 막힙니다. 그래서 좁은 예외를 넓은 규칙보다 위에 둡니다.</li>
+<li><b>맨 끝에는 보이지 않는 "전부 거부"가 있습니다.</b> 허용 줄을 하나도 맞추지 못하면 막힙니다. 일부만 막으려다 마지막에 "나머지 허용" 줄을 빼먹으면 전부 끊깁니다.</li>
+<li><b>ACL을 아무 데도 걸지 않으면 전부 통과합니다.</b></li>
+</ol>
+<h3>와일드카드 마스크</h3>
+<p>시스코 ACL은 주소 범위를 서브넷 마스크를 뒤집은 와일드카드 마스크로 적습니다. 0인 자리는 "반드시 일치", 1인 자리는 "아무 값이나"입니다. 책은 서브넷 마스크의 청개구리 동생이라고 부릅니다.</p>
+<pre><code>서브넷 마스크 255.255.0.0      →  와일드카드 0.0.255.255   (= /16)
+서브넷 마스크 255.255.255.248  →  와일드카드 0.0.0.7       (= /29)</code></pre>
+<p>클라우드 규칙은 와일드카드 대신 <code>10.0.0.0/16</code> 같은 CIDR로 적습니다. 범위를 읽는 감각은 같습니다.</p>
+<h2>클라우드에서는 두 종류의 문지기</h2>
+<div class="tbl"><table>
+<tr><th></th><th>보안 그룹 · ACG</th><th>네트워크 ACL (NACL)</th></tr>
+<tr><td>붙는 곳</td><td>서버 하나하나</td><td>서브넷 입구</td></tr>
+<tr><td>규칙 종류</td><td>허용만</td><td>허용과 거부</td></tr>
+<tr><td>판정 방식</td><td>순서 없이, 맞는 허용이 하나라도 있으면 통과</td><td>번호 순서대로, 첫 일치에서 멈춤. 책의 ACL과 같다</td></tr>
+<tr><td>응답 트래픽</td><td>상태를 기억해서 자동 허용 (stateful)</td><td>기억하지 않아 응답 포트도 직접 열어야 함 (stateless)</td></tr>
+</table></div>
+<p><b>상태를 기억한다</b>는 건, 안에서 먼저 건 연결의 답장은 따로 허용하지 않아도 들어온다는 뜻입니다. 경비원이 "아까 나간 분이 돌아오신 거네요" 하고 알아보는 것입니다.</p>
+<h2>NAT: 우편실의 주소 바꾸기</h2>
+<p>NAT는 사설 주소를 공인 주소로 바꿔 내보내고, 답장이 오면 다시 원래 주인에게 돌려줍니다. 라우터는 누구를 어떤 주소로 바꿨는지 <b>NAT 테이블</b>이라는 장부에 적어 두고, 답장이 오면 장부를 보고 되돌립니다.</p>
+<div class="tbl"><table>
+<tr><th>방식</th><th>바꾸는 법</th><th>밖에서 먼저 접속</th><th>클라우드에서</th></tr>
+<tr><td>정적 NAT</td><td>내부 1대 ↔ 공인 주소 1개 고정</td><td>가능. 서버 공개용</td><td>서버에 공인 IP 붙이기</td></tr>
+<tr><td>동적 NAT</td><td>공인 주소 묶음에서 그때그때 1:1로 빌려줌</td><td>사실상 불가</td><td>드물다</td></tr>
+<tr><td>PAT</td><td>여러 대가 공인 주소 1개를 같이 쓰고 포트 번호로 구분</td><td>불가. 포트포워딩을 따로 해야 함</td><td>NAT 게이트웨이</td></tr>
+</table></div>
+<p>책은 정적 NAT와 동적 NAT까지 다룹니다. PAT는 책 범위 밖이지만, 지금 집 공유기와 클라우드에서 가장 흔한 방식이라 함께 넣었습니다.</p>
+<div class="callout"><b>외부 업체가 "IP 화이트리스트"를 달라고 하면</b>상대에게 보이는 우리 주소는 서버의 사설 IP가 아니라 NAT를 거친 공인 IP입니다. 클라우드라면 NAT 게이트웨이의 공인 IP를 알려 줘야 합니다.</div>
+<h2>HSRP: 주인이 바뀌어도 그대로인 대표 번호</h2>
+<p>라우터를 두 대 둬도, PC의 기본 게이트웨이가 죽은 쪽을 가리키면 인터넷이 끊깁니다. PC 설정을 하나하나 바꿀 수는 없으니, 두 라우터가 <b>가상 IP 하나를 같이 쓰게</b> 합니다. 평소엔 한 대가 일하고, 그 라우터가 응답을 멈추면 대기하던 쪽이 그 가상 IP를 이어받습니다.</p>
+<p>5강의 Service와 발상이 같습니다. 손님은 바뀌지 않는 주소 하나만 알고, 뒤의 실제 장비가 바뀌어도 모릅니다. 다른 점은 HSRP는 한 번에 한 대만 일하고, 쿠버네티스 Service나 로드밸런서는 여러 대에 나눠 보낸다는 것입니다.</p>
+<p>HSRP는 Hot Standby Router Protocol의 줄임말이고 시스코 전용입니다. 같은 일을 하는 표준은 VRRP입니다.</p>
+<h2>방화벽과 DMZ</h2>
+<p>라우터의 ACL은 주소와 포트까지만 보고, 라우터는 원래 길 안내가 본업이라 무거운 검사를 맡기기 어렵습니다. 그래서 전용 방화벽을 둡니다. 방화벽은 네트워크를 보통 세 구역으로 나눕니다.</p>
+<div class="tbl"><table>
+<tr><th>구역</th><th>무엇을 두나</th><th>비유</th></tr>
+<tr><td>내부</td><td>사내 PC, DB 같은 숨겨야 할 것</td><td>아파트 세대 안</td></tr>
+<tr><td>DMZ</td><td>웹 서버처럼 일부러 밖에 공개하는 서버</td><td>단지 안 상가. 외부인도 들어온다</td></tr>
+<tr><td>외부</td><td>인터넷</td><td>단지 밖 도로</td></tr>
+</table></div>
+<p>방화벽 하나가 가운데 서서 세 구역을 각각 연결하고, 구역 사이마다 규칙을 둡니다.</p>
+<pre><code>             인터넷
+               │  443만 허용
+         ┌─────┴─────┐
+         │   방화벽   │
+         └──┬─────┬──┘
+   5432만 허용│     │
+       내부(DB)   DMZ(웹 서버)</code></pre>
+<p>인터넷에서 DMZ 웹 서버로는 443만, DMZ에서 내부 DB로는 5432만 열고, 인터넷에서 내부로 바로 가는 길은 막습니다. 웹 서버가 뚫려도 DB까지는 한 겹이 더 남습니다.</p>
+<div class="callout warn"><b>인프라설명 자료와 다른 점</b>자료는 DMZ를 "비공개 영역"이라고 적었지만, DMZ는 공개 서버를 두는 반공개 영역입니다. 또 내부, 방화벽, DMZ, 인터넷을 일렬로 그려서 DMZ와 인터넷 사이에 방화벽이 없는 것처럼 보였습니다. 실제는 위 그림처럼 방화벽이 가운데에 서거나, DMZ를 방화벽 두 대 사이에 둡니다.</div>
+<p><b>클라우드에서는</b> 이 구조가 공개 서브넷과 비공개 서브넷으로 이어집니다. 로드밸런서나 Ingress 같은 공개 창구는 공개 쪽에, DB는 비공개 쪽에 두고, 보안 그룹·ACG로 구역 사이 문을 엽니다. 운영 DB에 노트북에서 바로 붙지 못하고 클러스터 안을 거쳐 port-forward로 붙는 것도 같은 이유입니다.</p>
+</template>
+<!-- ───────── 심화 7 ───────── -->
+<template id="t15">
+<p>심화 과정의 마지막 강입니다. 브라우저 주소창에 주소를 치고 화면이 뜨기까지를 처음부터 끝까지 따라가며, 앞에서 배운 조각을 한 줄로 꿰어 봅니다. 이 강은 책이 아니라 앞서 검토한 「인프라설명」 자료를 바탕으로, 자료의 틀린 부분을 바로잡아 정리했습니다.</p>
+<h2>주소창에 google.com을 치면</h2>
+<ol class="flow">
+<li><b>DNS로 IP를 찾습니다</b>이름을 주소로 바꿉니다. 이 질문도 공유기를 거쳐 DNS 서버로 나갑니다.</li>
+<li><b>기본 게이트웨이로 보냅니다</b>목적지가 내 네트워크 밖이므로 공유기에 맡깁니다. 심화 5강의 디폴트 라우트입니다.</li>
+<li><b>NAT로 주소를 바꿉니다</b>공유기가 내 사설 IP를 공인 IP로 바꾸고, 누가 보냈는지 기록해 둡니다.</li>
+<li><b>라우터들이 길을 찾아 전달합니다</b>통신사와 인터넷의 라우터들이 라우팅 테이블을 보고 한 칸씩 넘깁니다.</li>
+<li><b>TCP 연결을 맺습니다</b>서버와 "들리세요? 네 들려요. 저도 들려요"를 주고받습니다.</li>
+<li><b>TLS로 암호화 통로를 만듭니다</b>서버가 진짜인지 확인하고, 둘만 아는 열쇠를 만듭니다.</li>
+<li><b>HTTP 요청을 보내고 응답을 받습니다</b>응답은 공유기의 NAT 기록을 보고 내 PC로 돌아옵니다.</li>
+</ol>
+<h2>TCP: 전화 연결처럼 확인하고 시작한다</h2>
+<p>TCP는 보내기 전에 서로 들리는지부터 확인합니다. 이 세 번의 인사를 3-way handshake라고 합니다.</p>
+<div class="tbl"><table>
+<tr><th>순서</th><th>이름</th><th>전화 비유</th></tr>
+<tr><td>PC → 서버</td><td>SYN</td><td>여보세요, 들리세요?</td></tr>
+<tr><td>서버 → PC</td><td>SYN + ACK</td><td>네 들려요. 제 말도 들리세요?</td></tr>
+<tr><td>PC → 서버</td><td>ACK</td><td>네 들려요. 이제 말할게요</td></tr>
+</table></div>
+<p><b>왜 세 번일까요?</b> 양쪽 모두 "내가 보낸 게 닿는다"와 "상대가 보낸 게 들린다"를 확인해야 하기 때문입니다. 두 번으로는 서버가 자기 말이 닿았는지 알 수 없습니다.</p>
+<p>연결이 된 뒤에도 TCP는 조각마다 번호를 매기고, 받았다는 확인이 안 오면 다시 보냅니다. 그래서 순서가 뒤섞이거나 빠지지 않습니다. 반대로 <b>UDP</b>는 확인 없이 던지는 엽서입니다. 빠르지만 잃어버려도 모릅니다.</p>
+<h2>TLS: 세 가지를 지킨다</h2>
+<ul>
+<li><b>엿듣지 못하게</b>: 내용을 암호화합니다.</li>
+<li><b>바꿔치기 못하게</b>: 중간에 내용이 바뀌면 알아챕니다.</li>
+<li><b>가짜 서버가 아니게</b>: 인증서로 "이 서버가 정말 google.com"인지 확인합니다. 인증서는 믿을 만한 기관이 도장을 찍어 준 신분증입니다.</li>
+</ul>
+<p><b>핵심은 키 교환입니다.</b> PC와 서버가 각자 비밀 재료를 하나씩 갖고, 공개해도 되는 재료만 주고받아서 같은 열쇠를 만듭니다. 물감 섞기에 비유하곤 합니다. 각자 비밀 색을 공통 색에 섞어 교환하고, 받은 것에 다시 자기 비밀 색을 섞으면 둘 다 같은 색이 됩니다. 중간에서 엿본 사람은 섞인 색만 봐서 그 색을 만들 수 없습니다.</p>
+<div class="callout"><b>인프라설명 자료와 다른 점</b>자료의 TLS 그림에는 이 키 교환이 빠져 있었고, Finished도 한쪽만 보내는 것처럼 그려져 있었습니다. 실제로는 키 재료가 Client Hello와 Server Hello에 함께 실려 오가고, Finished는 양쪽이 모두 보냅니다.</div>
+<h2>HTTP: 요청과 응답</h2>
+<p>요청은 "무엇을(메서드) 어디에(경로) 어떤 조건으로(헤더) 무엇을 담아(본문)"입니다. 응답은 상태 코드와 본문입니다. 백엔드 개발자가 매일 보는 상태 코드를 네트워크 관점에서 다시 정리하면 이렇습니다.</p>
+<div class="tbl"><table>
+<tr><th>코드</th><th>뜻</th><th>흔한 원인</th></tr>
+<tr><td>200·201</td><td>성공 · 생성됨</td><td></td></tr>
+<tr><td>400</td><td>요청 형식이 틀림</td><td>필수 파라미터 누락, 타입 불일치</td></tr>
+<tr><td>401</td><td>누구인지 모름</td><td>토큰이 없거나 만료됨. refresh로 갱신</td></tr>
+<tr><td>403</td><td>누구인지는 아는데 권한 없음</td><td>토큰에 담긴 권한 범위 밖</td></tr>
+<tr><td>404</td><td>그런 경로나 자원이 없음</td><td>경로 오타, 없는 ID</td></tr>
+<tr><td>500</td><td>서버 안에서 터짐</td><td>앱 예외. 로그를 본다</td></tr>
+<tr><td>502·504</td><td>앞단이 뒤쪽 서버에 못 닿음 · 너무 오래 걸림</td><td>Ingress 뒤 Pod가 죽었거나 응답이 느림</td></tr>
+<tr><td>503</td><td>지금 받을 수 없음</td><td>준비된 Pod가 없음, 또는 인그레스가 일부러 막은 경로</td></tr>
+</table></div>
+<p>502·503·504는 앱이 아니라 <b>앞에 선 Ingress가</b> 대신 답한 경우가 많습니다. 앱 로그에 아무것도 없다면 요청이 앱까지 오지 못한 것입니다.</p>
+<h2>HTTP/3: TCP 대신 UDP 위의 QUIC</h2>
+<p>요즘 크롬은 google.com에 대부분 HTTP/3로 접속합니다. HTTP/3는 TCP 대신 UDP 위에 QUIC이라는 규칙을 얹고, TCP 인사와 TLS 인사를 한 번에 합칩니다. 그래서 위의 5번과 6번이 하나로 줄어 더 빨리 시작합니다.</p>
+<h2>빠르다는 말의 세 가지 뜻</h2>
+<div class="tbl"><table>
+<tr><th>개념</th><th>도로 비유</th><th>단위</th></tr>
+<tr><td>대역폭</td><td>차선 수. 한 번에 지나갈 수 있는 최대량</td><td>Mbps</td></tr>
+<tr><td>처리량</td><td>실제로 지나간 차 수</td><td>Mbps</td></tr>
+<tr><td>지연 시간</td><td>차 한 대가 목적지에 닿는 데 걸린 시간</td><td>ms</td></tr>
+</table></div>
+<p><b>차선을 늘려도 서울에서 부산까지 걸리는 시간은 그대로입니다.</b> 대역폭이 커지면 큰 파일은 빨리 받지만, 작은 API 요청이 빨라지지는 않습니다. 작은 요청이 느리다면 지연 시간이나 서버 처리 시간을 의심합니다.</p>
+<h3>단위 계산</h3>
+<p>b는 비트, B는 바이트이고 8비트가 1바이트입니다. 그래서 Mbps를 8로 나누면 MB/s가 됩니다.</p>
+<pre><code>100 Mbps ÷ 8 = 12.5 MB/s
+1 GB = 8,000 Mb  →  100 Mbps로 받으면 8,000 ÷ 100 = 80초
+                    500 Mbps면 16초, 1 Gbps면 8초 (이론상 최대)</code></pre>
+<p>실제로는 프로토콜 부가 정보, 와이파이, 서버 성능 때문에 더 걸립니다. 그리고 전체 속도는 길에서 <b>가장 좁은 구간</b>이 정합니다. 이것을 병목이라고 합니다.</p>
+<div class="callout"><b>API가 느릴 때 나눠 보기</b>응답 시간 = 네트워크 지연 + 앱 처리 + DB 쿼리입니다. 같은 요청을 서버 안에서 보냈을 때도 느리면 네트워크가 아니라 앱이나 DB 쪽입니다.</div>
+</template>
+
+<script>
+const LESSONS = [
+  {n:1, title:"서버란 무엇인가", sub:"노트북의 bootRun과 dev 서버는 뭐가 다른가", quiz:[
+    {q:"노트북에서 order-service를 bootRun 했을 때, 옆자리 동료가 내 노트북의 API를 호출할 수 없는 경우가 많습니다. 식당 비유로 이유를 설명해 보세요.", key:"노트북은 회사 공유기 안쪽(잠긴 아파트 단지 안 부엌)에 있어서 밖에서 찾아올 길이 없고, 방화벽이라는 경비원도 막는다. dev 서버는 일부러 문을 열어 둔 식당이다."},
+    {q:"한 컴퓨터에서 order-service와 user-service를 동시에 띄우려면 무엇이 서로 달라야 할까요?", key:"포트(창구 번호). 같은 포트를 쓰면 나중에 뜨는 쪽이 실패한다."},
+    {q:"도메인과 IP 주소의 관계를 한 문장으로 말해 보세요.", key:"도메인은 사람이 기억하는 이름이고, DNS가 그 이름을 실제 주소인 IP로 바꿔 준다(휴대폰 연락처)."}]},
+  {n:2, title:"클라우드 (AWS·NCP)", sub:"컴퓨터를 사지 않고 빌려 쓰는 것", quiz:[
+    {q:"회사가 서버를 직접 사는 대신 클라우드를 쓰면 좋은 점을 두 가지 말해 보세요.", key:"구매·관리 비용 절약(쓴 만큼만 낸다), 몇 분 만에 빌리고 바로 줄이는 속도와 유연성, 백업·장애 대응 같은 관리를 맡길 수 있음 중 두 가지."},
+    {q:"AWS의 S3와 같은 역할을 하는 NCP 상품은 무엇인가요?", key:"NCP Object Storage."},
+    {q:"dev DB를 아무나 인터넷에서 접속하지 못하게 막는 울타리 역할을 하는 것은 무엇일까요?", key:"VPC(사설 네트워크 울타리). 서버별 문지기는 보안 그룹/ACG."}]},
+  {n:3, title:"컨테이너와 Docker", sub:"앱을 어디서든 똑같이 돌게 포장하는 도시락", quiz:[
+    {q:"이미지와 컨테이너의 차이를 도시락 비유로 말해 보세요.", key:"이미지는 포장된 냉동 도시락(바뀌지 않는 결과물), 컨테이너는 그걸 데워서 먹고 있는 것(실행 중인 것). 이미지 하나로 컨테이너 여러 개."},
+    {q:"컨테이너를 쓰면 \"제 컴퓨터에서는 되는데요\" 문제가 왜 줄어들까요?", key:"앱과 실행 환경(Java 버전, 설정 등)을 통째로 담아서 어디서 열어도 같은 환경으로 돌기 때문."},
+    {q:"dev에 내 커밋이 반영됐는지 확인하려면 무엇을 비교해야 할까요?", key:"dev에 지금 떠 있는 이미지의 태그와 내가 push한 커밋 SHA. 이 강의에서는 태그에 커밋 SHA를 쓴다."}]},
+  {n:4, title:"쿠버네티스가 왜 필요한가", sub:"컨테이너가 수십 개가 되면 누가 관리하나", quiz:[
+    {q:"order-service 컨테이너 하나가 새벽 3시에 메모리 부족으로 죽었습니다. 쿠버네티스가 있으면 어떻게 될까요?", key:"남은 Pod가 손님을 받는 동안 쿠버네티스가 같은 이미지로 새 Pod를 띄워 원하는 개수로 맞춘다. 이건 배포가 아니라 자동 복구다."},
+    {q:"\"원하는 상태\"를 적어서 맡기는 방식이 에어컨과 비슷한 이유를 말해 보세요.", key:"희망 온도처럼 목표만 적어 두면, 실제 상태를 계속 재서 목표와 다르면 알아서 맞추기 때문."},
+    {q:"롤링 업데이트를 하면 배포 중에도 서비스가 멈추지 않는 이유는 무엇일까요?", key:"Pod를 하나씩 바꾸고, 새 Pod가 준비 완료되기 전에는 손님을 보내지 않으며, 그동안 옛 Pod가 계속 손님을 받기 때문."}]},
+  {n:5, title:"쿠버네티스 핵심 부품", sub:"Pod, Deployment, Service, Ingress, Namespace", quiz:[
+    {q:"Pod에 IP로 직접 요청하지 않고 Service를 거치는 이유는 무엇일까요?", key:"Pod는 죽고 새로 뜰 때마다 IP가 바뀐다. Service는 바뀌지 않는 이름으로 살아 있는 Pod들에 요청을 나눠 준다(대표 전화번호)."},
+    {q:"바깥에서 https://도메인/api/... 로 들어온 요청이 어느 Service로 갈지 정하는 부품은 무엇인가요?", key:"Ingress."},
+    {q:"dev와 prod가 같은 이미지를 쓰면서도 서로 다른 DB에 붙을 수 있는 이유는 무엇일까요?", key:"환경마다 다른 값(DB 주소, 비밀번호)을 이미지 밖 ConfigMap·Secret에 두고 실행할 때 끼워 넣기 때문."}]},
+  {n:6, title:"직접 들여다보기", sub:"읽기 전용 kubectl로 dev 클러스터 구경", quiz:[
+    {q:"kubectl 조회 명령에도 매번 --context를 붙이는 이유는 무엇일까요?", key:"노트북에 dev와 prod가 둘 다 등록돼 있고 기본 context가 prod로 바뀌어 있을 수 있어서, 생략하면 dev인 줄 알고 prod를 건드릴 수 있기 때문."},
+    {q:"get pods 결과에서 STATUS가 CrashLoopBackOff이고 RESTARTS가 15입니다. 무슨 뜻이고, 원인은 어디서 볼까요?", key:"앱이 뜨자마자 죽어서 쿠버네티스가 15번 다시 띄웠다는 뜻. 원인은 logs --previous로 죽기 직전 로그를 본다."},
+    {q:"dev에 지금 떠 있는 이미지 태그를 확인하는 방법을 말해 보세요.", key:"kubectl get deploy <이름> -o jsonpath로 image 필드를 보고, 끝의 태그를 내 커밋 SHA와 비교한다. Pod 교체는 get pods의 AGE·READY로 본다."}]},
+  {n:7, title:"배포 자동화", sub:"GitHub Actions, 이미지 태그, ArgoCD", quiz:[
+    {q:"GitHub Actions가 초록불인데 dev에 아직 반영이 안 됐습니다. 왜 그럴 수 있을까요?", key:"Actions는 이미지 빌드·푸시와 deploy-manifests 태그 커밋까지만 한다. 그 뒤 ArgoCD가 변경을 알아채고 sync하고, 롤링 업데이트로 Pod가 교체되기까지 몇 분이 걸린다."},
+    {q:"누군가 dev에서 kubectl edit으로 order-service Pod 수를 2개에서 1개로 줄였습니다. 잠시 뒤 어떻게 될까요?", key:"dev는 selfHeal이 켜져 있어서 ArgoCD가 git(deploy-manifests)에 적힌 2개로 되돌린다. 바꾸려면 git을 고쳐야 한다."},
+    {q:"dev와 prod의 배포 방식은 어떻게 다른가요?", key:"dev는 정답지가 바뀌면 ArgoCD가 자동 sync, prod는 사람이 ArgoCD 화면에서 수동으로 Sync를 누른다."}]},
+  {n:8, title:"종합: push부터 파드 교체까지", sub:"내 커밋 하나를 끝까지 따라가기", quiz:[
+    {q:"develop에 push한 뒤 dev에서 새 Pod가 뜨기까지의 단계를 순서대로 말해 보세요.", key:"Actions 빌드 → 이미지에 커밋 SHA 태그 → 레지스트리 업로드 → deploy-manifests dev 태그 커밋 → ArgoCD 감지·sync → Deployment 이미지 변경 → 롤링 업데이트로 새 Pod Ready, 옛 Pod 내려감."},
+    {q:"새 Pod가 ImagePullBackOff 상태에 머물러 있습니다. 무슨 뜻일까요?", key:"레지스트리에서 이미지를 가져오지 못했다는 뜻. 태그가 없거나 틀렸거나 권한 문제. describe pod의 Events를 본다."},
+    {q:"\"내 커밋이 dev에 반영됐다\"고 말하기 전에 확인할 것 네 가지는 무엇인가요?", key:"떠 있는 이미지 태그 = 내 커밋 SHA, 새 Pod 모두 READY이고 옛 Pod 사라짐, 기동 로그에 Started, 스모크 요청 결과 비교."}]},
+  {n:9, title:"LAN · 이더넷 · MAC", sub:"네트워크의 가장 작은 동네와 그 안의 주소", quiz:[
+    {q:"MAC 주소는 몇 비트이고, 앞부분과 뒷부분은 각각 무엇을 뜻하나요?", key:"48비트. 앞 24비트는 제조사 코드(OUI), 뒤 24비트는 제조사가 매긴 일련번호."},
+    {q:"상대의 IP는 아는데 같은 LAN 안에서 실제로 데이터를 건네려면 무엇이 필요하고, 그걸 어떻게 알아내나요?", key:"상대의 MAC 주소가 필요하다. ARP로 LAN 전체에 \"이 IP 가진 분 MAC 알려 주세요\"라고 브로드캐스트로 묻고, 해당 장비가 답한다."},
+    {q:"브로드캐스트가 많으면 네트워크의 모든 PC가 느려지는 이유는 무엇일까요?", key:"유니캐스트는 랜카드가 내 것이 아니면 바로 버리지만, 브로드캐스트는 받은 모든 장비가 CPU까지 올려 확인해야 해서 부담이 생긴다."}]},
+  {n:10, title:"OSI 7계층과 TCP/IP", sub:"택배 포장으로 보는 통신의 층", quiz:[
+    {q:"데이터를 보낼 때 계층마다 일어나는 일을 택배 비유로 설명해 보세요. 이것을 무엇이라고 부르나요?", key:"보내는 쪽은 위층에서 아래층으로 내려가며 헤더라는 포장을 한 겹씩 씌우고, 받는 쪽은 아래에서 위로 한 겹씩 벗긴다. 캡슐화."},
+    {q:"쿠버네티스 Service와 Ingress를 계층으로 구분하면 각각 몇 계층이고, 그 차이로 무엇이 가능해지나요?", key:"Service는 4계층으로 IP와 포트만 보고 나눠 준다. Ingress는 7계층으로 HTTP의 도메인과 경로까지 읽어서 경로별로 다른 Service에 보낼 수 있다."},
+    {q:"nc -zv로 8082 포트 연결은 되는데 curl 요청은 실패합니다. 어디를 의심해야 할까요?", key:"4계층(TCP 연결)까지는 정상이므로 네트워크가 아니라 7계층, 즉 앱이나 요청 내용(경로, 헤더, 인증 등)을 본다."}]},
+  {n:11, title:"스위치와 VLAN", sub:"허브에서 스위치로, 구역을 나누는 법", quiz:[
+    {q:"스위치가 MAC 테이블을 채울 때 보는 주소는 출발지인가요 목적지인가요? 목적지를 모를 때는 어떻게 하나요?", key:"출발지 MAC을 보고 포트와 함께 적는다(학습). 목적지를 모르면 들어온 포트만 빼고 모든 포트로 뿌린다(flooding)."},
+    {q:"장애에 대비하려고 스위치 두 대를 케이블 두 줄로 이었더니 망 전체가 멈췄습니다. 왜 그럴까요?", key:"두 길을 따라 브로드캐스트가 끝없이 돌며 불어나는 루프가 생겼기 때문. 스패닝 트리로 길 하나만 살리고 나머지를 잠가 막는다."},
+    {q:"같은 스위치에 꽂힌 두 PC가 VLAN이 다르면 어떻게 통신해야 하나요?", key:"VLAN이 다르면 브로드캐스트 도메인이 나뉘므로 라우터(3계층)를 거쳐야 통신한다."}]},
+  {n:12, title:"IP 주소와 서브넷 마스크", sub:"32개의 0과 1을 읽고 나누는 법", quiz:[
+    {q:"10.0.5.77/27의 네트워크 주소, 브로드캐스트 주소, 쓸 수 있는 장비 수를 구해 보세요.", key:"/27은 호스트 비트 5개라 블록 크기 32. 77은 64~95 구간이므로 네트워크 10.0.5.64, 브로드캐스트 10.0.5.95, 장비 30대(.65~.94)."},
+    {q:"서브넷 하나에 장비 50대가 들어가야 합니다. 가장 작은 서브넷은 /몇일까요?", key:"/26. 호스트 비트 6개면 2^6-2=62로 50 이상이고, /27은 30대라 모자란다."},
+    {q:"192.168.0.0/16, 10.0.0.0/8 같은 사설 IP를 집집마다, 회사마다 똑같이 써도 괜찮은 이유는 무엇일까요?", key:"사설 IP는 인터넷에 직접 나가지 않는 내부 전용 주소이고, 밖으로 나갈 때 NAT가 유일한 공인 IP로 바꿔 주기 때문."}]},
+  {n:13, title:"라우터와 라우팅", sub:"다른 동네로 가는 길을 고르는 법", quiz:[
+    {q:"라우팅 테이블에서 0.0.0.0/0 줄은 무슨 뜻이고, 이 줄이 없으면 무슨 일이 생기나요?", key:"다른 어떤 줄과도 맞지 않는 모든 목적지를 보내는 디폴트 라우트. 없으면 맞는 줄이 없는 패킷이 버려져서 외부 호출이 타임아웃 난다."},
+    {q:"정적 라우팅의 가장 큰 약점을 책의 비행기 비유로 설명해 보세요.", key:"\"부산은 무조건 비행기\"로 정해 두면 결항해도 계속 공항으로 간다. 경로가 끊겨도 스스로 우회하지 못하고 사람이 고칠 때까지 실패한다."},
+    {q:"traceroute는 어떻게 지나간 길을 알아내나요?", key:"TTL을 1부터 하나씩 늘려 보내고, TTL이 다한 지점의 라우터가 돌려보내는 ICMP 응답을 모아 구간별 라우터와 시간을 알아낸다."}]},
+  {n:14, title:"액세스 리스트 · NAT · 방화벽", sub:"누구를 들여보내고, 주소를 어떻게 바꾸나", quiz:[
+    {q:"ACL 첫 줄이 PC X를 거부하고, 둘째 줄이 X가 속한 대역 전체를 허용합니다. X는 통과할까요? 허용 줄을 하나도 맞추지 못한 트래픽은요?", key:"통과하지 못한다. 위에서부터 보고 첫 일치에서 판정이 끝나기 때문. 어떤 줄과도 맞지 않으면 맨 끝의 보이지 않는 전부 거부에 걸려 막힌다."},
+    {q:"보안 그룹·ACG와 네트워크 ACL은 응답 트래픽을 처리하는 방식이 어떻게 다른가요?", key:"보안 그룹·ACG는 상태를 기억해서(stateful) 안에서 나간 연결의 응답을 자동 허용한다. 네트워크 ACL은 기억하지 않아(stateless) 응답 포트도 직접 열어야 한다."},
+    {q:"외부 업체가 우리 서버 IP를 화이트리스트에 넣겠다며 IP를 달라고 합니다. 서버의 사설 IP를 알려 주면 될까요?", key:"안 된다. 밖에서 보이는 주소는 NAT를 거친 공인 IP이므로, NAT 게이트웨이의 공인 IP를 알려 줘야 한다."}]},
+  {n:15, title:"웹 요청 한 번 따라가기", sub:"TCP · TLS · HTTP와 빠르다는 말의 뜻", quiz:[
+    {q:"TCP 3-way handshake가 두 번이 아니라 세 번인 이유는 무엇일까요?", key:"양쪽 모두 내가 보낸 게 닿는지와 상대 말이 들리는지를 확인해야 한다. 두 번이면 서버는 자기 말이 PC에 닿았는지 알 수 없다."},
+    {q:"API가 401을 돌려줄 때와 403을 돌려줄 때는 어떻게 다른가요?", key:"401은 누구인지 모름(토큰 없음·만료, refresh로 갱신). 403은 누구인지는 알지만 권한이 없음(토큰의 권한 범위 밖)."},
+    {q:"회선을 100Mbps에서 1Gbps로 올렸는데 작은 API 요청은 별로 빨라지지 않았습니다. 왜 그럴까요?", key:"대역폭(차선 수)만 늘었고 지연 시간(한 대가 도착하는 시간)은 그대로이기 때문. 작은 요청은 지연 시간과 서버 처리 시간이 좌우한다."}]}
+];
+const BASIC_COUNT = 8;
+function label(n){ return n <= BASIC_COUNT ? n + "강" : "심화 " + (n - BASIC_COUNT); }
+const TRACKS = [
+  {key:"basic", title:"기본 과정", desc:"서버부터 시작해, 내 커밋이 dev 파드로 뜨기까지 따라갑니다.", has: n => n <= BASIC_COUNT},
+  {key:"adv", title:"심화: 네트워크", desc:"「후니의 쉽게 쓴 시스코 네트워킹」에서 백엔드 개발자에게 필요한 부분을 골라, 지금 클라우드 환경과 이어서 정리했습니다.", has: n => n > BASIC_COUNT}
+];
+const LESSON_LABEL = {0:"강의 밖 질문"};
+LESSONS.forEach(L => LESSON_LABEL[L.n] = label(L.n) + " " + L.title);
+
+/* ---------- 저장소: 구글 시트 (Apps Script) ---------- */
+const DEFAULT_API_URL = "__API_URL__";
+const state = { progress: {lessons:{}, last:1}, questions: [], sync: "local" };
+let syncing = false, lastPull = 0;
+
+const $ = s => document.querySelector(s);
+function el(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})) {
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const kid of kids) if (kid != null) e.append(kid);
+  return e;
+}
+function lsGet(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
+function lsSet(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true, 3500); }
+
+function apiUrl(){ return lsGet("api-url") || (DEFAULT_API_URL.startsWith("https://") ? DEFAULT_API_URL : ""); }
+function token(){ return lsGet("token") || ""; }
+function connected(){ return !!(apiUrl() && token()); }
+
+async function call(action, payload){
+  const res = await fetch(apiUrl(), {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({token: token(), action}, payload || {}))});
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error || "error");
+  return j;
+}
+
+function normalize(p){
+  const out = {lessons:{}, last: 1};
+  if (p && typeof p === "object") {
+    const n = Number(p.last); if (n>=1 && n<=LESSONS.length) out.last = n;
+    if (p.lessons && typeof p.lessons === "object") {
+      for (const [k,v] of Object.entries(p.lessons)) {
+        if (!v || typeof v !== "object") continue;
+        out.lessons[k] = { done: !!v.done, answers: Array.isArray(v.answers) ? Array.from(v.answers, a => a && typeof a==="object" ? {a:String(a.a||""), verdict:String(a.verdict||""), feedback:String(a.feedback||"")} : null) : [] };
+      }
+    }
+  }
+  return out;
+}
+function fromServer(j){
+  const p = {last: Number(j.last) || 1, lessons:{}};
+  const slot = k => (p.lessons[String(k)] ||= {done:false, answers:[]});
+  (j.lessons || []).forEach(r => { slot(r.lesson).done = !!r.done; });
+  (j.answers || []).forEach(r => { slot(r.lesson).answers[Number(r.q)] = {a:r.answer, verdict:r.verdict, feedback:r.feedback}; });
+  return normalize(p);
+}
+function questionsFromServer(j){
+  return (j.questions || []).map(r => ({id:r.id, lesson:Number(r.lesson)||0, q:r.question, a:r.answer, at:r.askedAt}));
+}
+function cache(){ lsSet("progress-cache", state.progress); lsSet("questions-cache", state.questions); }
+
+/* 보내지 못한 저장은 기기에 쌓아 두었다가 다음 연결 때 순서대로 보낸다 */
+function queue(){ return lsGet("outbox") || []; }
+function enqueue(op){ const q = queue(); q.push(op); lsSet("outbox", q); }
+async function flush(){
+  let q = queue();
+  while (q.length) {
+    await call(q[0].action, q[0].payload);
+    q = queue(); q.shift(); lsSet("outbox", q);
+  }
+}
+async function sync(force){
+  if (!connected() || syncing) { renderSync(); return; }
+  if (!force && Date.now() - lastPull < 5000) return;
+  syncing = true; state.sync = "loading"; renderSync();
+  try {
+    await flush();
+    const j = await call("state");
+    state.progress = fromServer(j);
+    state.questions = questionsFromServer(j);
+    cache();
+    state.sync = "synced"; lastPull = Date.now();
+  } catch (e) {
+    state.sync = e && e.message === "unauthorized" ? "denied" : "error";
+  } finally {
+    syncing = false; refresh();
+  }
+}
+function save(action, payload){ enqueue({action, payload}); cache(); refresh(); sync(true); }
+
+function lessonState(n){ return state.progress.lessons[String(n)] || {done:false, answers:[]}; }
+function statusOf(n){
+  const s = lessonState(n);
+  if (s.done) return ["done","완료"];
+  if (n === state.progress.last) return ["now", s.answers.some(Boolean) ? "퀴즈 중" : "지금 여기"];
+  if (s.answers.some(Boolean)) return ["ing","퀴즈 중"];
+  return ["", "예정"];
+}
+
+function renderSync(){
+  const dot = $("#syncDot"), txt = $("#syncText"), pending = queue().length;
+  dot.className = "dot";
+  if (!connected()) { dot.classList.add("warn"); txt.textContent = "이 기기에만 저장"; return; }
+  if (state.sync === "synced" && !pending) { dot.classList.add("on"); txt.textContent = "시트에 저장됨"; }
+  else if (state.sync === "loading") txt.textContent = "시트와 맞추는 중";
+  else if (state.sync === "denied") { dot.classList.add("warn"); txt.textContent = "연결 정보 확인 필요"; }
+  else { dot.classList.add("warn"); txt.textContent = pending ? `보낼 저장 ${pending}건` : "시트 연결 끊김"; }
+}
+
+/* ---------- 화면 ---------- */
+let current = {view:null, n:null};
+function route(){
+  const h = (location.hash || "#home").slice(1);
+  const m = /^l(\d{1,2})$/.exec(h);
+  if (m && Number(m[1]) >= 1 && Number(m[1]) <= LESSONS.length) renderLesson(Number(m[1]));
+  else if (h === "notes") renderNotes();
+  else if (h === "settings") renderSettings();
+  else renderHome();
+  window.scrollTo(0,0);
+}
+function refresh(){
+  renderSync();
+  if (current.view === "home") renderHome();
+  else if (current.view === "lesson") refreshLesson();
+  else if (current.view === "notes") renderNotes();
+}
+
+function renderHome(){
+  current = {view:"home", n:null};
+  const v = $("#view"); v.replaceChildren();
+  const TOTAL = LESSONS.length;
+  const doneCount = LESSONS.filter(L => lessonState(L.n).done).length;
+  v.append(el("div",{class:"eyebrow",text:"쿠버네티스 · 클라우드 · 네트워크"}));
+  v.append(el("h1",{text:"인프라 첫걸음"}));
+  v.append(el("p",{class:"muted",text:"아예 모르는 상태에서 시작합니다. 강마다 설명을 읽고 퀴즈 3문항에 답을 제출하면, Claude Code에서 채점해 결과를 붙여 줍니다."}));
+  const L = LESSONS[state.progress.last-1];
+  const ls = lessonState(L.n);
+  const allDone = doneCount === TOTAL;
+  v.append(el("div",{class:"resume"},
+    el("span",{class:"k",text: allDone ? `${TOTAL}개 강을 모두 마쳤습니다` : `${doneCount}/${TOTAL}개 강 완료 · 이어서 할 곳`}),
+    el("span",{class:"v",text: allDone ? "복습하거나 질문 노트를 다시 보세요" : `${label(L.n)} ${L.title}` + (ls.answers.some(Boolean) && !ls.done ? " · 퀴즈 이어서" : "")}),
+    el("div",{class:"actions"}, el("a",{class:"btn",href: allDone ? "#notes" : "#l"+L.n, text: allDone ? "질문 노트 보기" : "이어서 공부하기"}))));
+  TRACKS.forEach(T => {
+    const items = LESSONS.filter(X => T.has(X.n));
+    const done = items.filter(X => lessonState(X.n).done).length;
+    v.append(el("h2",{text:T.title}));
+    v.append(el("p",{class:"muted",text:`${T.desc} ${done}/${items.length}강 완료.`}));
+    const bar = el("div",{class:"progress","aria-label":`${items.length}강 중 ${done}강 완료`});
+    items.forEach(X => { const [c] = statusOf(X.n); bar.append(el("i",{class: c==="done"?"done":(c==="now"?"now":"")})); });
+    v.append(bar);
+    const ul = el("ol",{class:"lessons"});
+    items.forEach((X, idx) => {
+      const [c, lab] = statusOf(X.n);
+      ul.append(el("li",{}, el("a",{href:"#l"+X.n},
+        el("span",{class:"num",text: String(idx+1).padStart(2,"0")}),
+        el("span",{class:"t",text:X.title}, el("span",{class:"s",text:X.sub})),
+        el("span",{class:"chip "+c,text:lab}))));
+    });
+    v.append(ul);
+  });
+  v.append(el("div",{class:"actions"}, el("a",{class:"btn ghost",href:"#notes",text:`질문 노트 ${state.questions.length}개`}), el("a",{class:"btn ghost",href:"#settings",text: connected() ? "구글 시트 연결됨" : "구글 시트 연결하기"})));
+  v.append(el("p",{class:"muted source",text:"심화 과정 1~6강은 진강훈, 「후니의 쉽게 쓴 시스코 네트워킹」(사이버출판사, 2007)을 읽고 개인 공부용으로 요약·재구성한 것입니다. 책의 문장을 옮기지 않았고, 지금과 달라진 내용은 따로 표시했습니다."}));
+}
+function verdictClass(v){ return v==="정답"?"ok":(v==="절반"?"half":(v?"bad":"")); }
+
+function renderLesson(n){
+  current = {view:"lesson", n};
+  const L = LESSONS[n-1];
+  const v = $("#view"); v.replaceChildren();
+  v.append(el("a",{class:"back",href:"#home",text:"← 커리큘럼"}));
+  v.append(el("div",{class:"eyebrow",text: n <= BASIC_COUNT ? `기본 과정 · ${n}강 / ${BASIC_COUNT}` : `심화: 네트워크 · ${n-BASIC_COUNT}강 / ${LESSONS.length-BASIC_COUNT}`}));
+  v.append(el("h1",{text:L.title}));
+  const body = el("article",{id:"lessonBody"});
+  body.append(document.getElementById("t"+n).content.cloneNode(true));
+  v.append(body);
+
+  const quiz = el("section",{class:"quiz"});
+  quiz.append(el("h2",{text:`${label(n)} 퀴즈`}));
+  quiz.append(el("p",{class:"muted",text:"틀려도 괜찮으니 생각나는 대로 적어 보세요. 제출한 답은 Claude Code에서 채점해 이 화면에 결과를 붙여 줍니다."}));
+  L.quiz.forEach((q,i) => {
+    const id = `ans-${n}-${i}`;
+    const ta = el("textarea",{id, rows:"3", placeholder:"내 답"});
+    ta.value = lsGet("draft-"+id) || "";
+    ta.addEventListener("input", () => lsSet("draft-"+id, ta.value));
+    quiz.append(el("div",{class:"q"},
+      el("label",{for:id}, el("span",{class:"qn",text:`Q${i+1}`}), q.q),
+      ta,
+      el("div",{id:`res-${n}-${i}`}),
+      el("details",{class:"key"}, el("summary",{text:"모범 답안 보기"}), el("p",{text:q.key}))));
+  });
+  quiz.append(el("div",{class:"actions"},
+    el("button",{class:"btn",id:"submitBtn",type:"button",text:"답 제출하기",onclick:()=>submit(n)}),
+    el("button",{class:"btn ghost",id:"doneBtn",type:"button",onclick:()=>finish(n)}),
+    el("span",{class:"msg",id:"gradeMsg"})));
+  v.append(quiz);
+
+  const askTa = el("textarea",{id:"askBox",rows:"3",placeholder:"예) Service랑 Ingress가 둘 다 필요한 이유가 뭐예요?"});
+  askTa.value = lsGet("draft-ask-"+n) || "";
+  askTa.addEventListener("input", () => lsSet("draft-ask-"+n, askTa.value));
+  v.append(el("section",{class:"ask",id:"askSec"},
+    el("h2",{text:"이 강에 대해 질문하기"}),
+    el("label",{for:"askBox",class:"muted",text:"궁금한 걸 남기면 Claude Code에서 답을 달아 줍니다. 질문과 답은 질문 노트에 모입니다."}),
+    askTa,
+    el("div",{class:"actions"}, el("button",{class:"btn",id:"askBtn",type:"button",text:"질문 남기기",onclick:()=>ask(n)}), el("span",{class:"msg",id:"askMsg"})),
+    el("div",{id:"lessonQs"})));
+
+  const pager = el("nav",{class:"pager"});
+  pager.append(n>1 ? el("a",{class:"btn ghost",href:"#l"+(n-1),text:`← ${label(n-1)}`}) : el("span"));
+  pager.append(n<LESSONS.length ? el("a",{class:"btn ghost",href:"#l"+(n+1),text:`${label(n+1)} →`}) : el("a",{class:"btn ghost",href:"#notes",text:"질문 노트 →"}));
+  v.append(pager);
+  refreshLesson();
+}
+
+function refreshLesson(){
+  const n = current.n, L = LESSONS[n-1], s = lessonState(n);
+  L.quiz.forEach((q,i) => {
+    const box = $(`#res-${n}-${i}`); if (!box) return;
+    const r = s.answers[i];
+    box.replaceChildren();
+    if (r && r.a) {
+      box.append(el("div",{class:"result"},
+        el("div",{}, el("span",{class:"chip "+(r.verdict ? verdictClass(r.verdict) : ""),text:r.verdict || "채점 대기"})),
+        el("div",{class:"mine",text:"제출한 답: " + r.a}),
+        r.verdict ? el("div",{class:"fb",text:r.feedback}) : null));
+    }
+  });
+  const doneBtn = $("#doneBtn");
+  if (doneBtn) doneBtn.textContent = s.done ? (n<LESSONS.length ? `다음 강 · ${label(n+1)}` : "커리큘럼으로") : (n<LESSONS.length ? `이 강 마치기 · 다음 ${label(n+1)}` : "마지막 강 마치기");
+  const box = $("#lessonQs");
+  if (box) {
+    box.replaceChildren();
+    state.questions.filter(q => q.lesson === n).forEach(q => box.append(qaItem(q)));
+  }
+}
+
+function qaItem(q){
+  const when = q.at ? String(q.at).slice(0,10) : "";
+  return el("div",{class:"qa"},
+    el("div",{class:"meta",text: when}),
+    el("div",{class:"qq",text:"Q. " + q.q}),
+    q.a ? el("div",{class:"aa",text:q.a}) : el("div",{class:"aa muted",text:"답변 대기 중입니다. Claude Code에서 답을 달면 여기에 보입니다."}));
+}
+
+function renderNotes(){
+  current = {view:"notes", n:null};
+  const v = $("#view"); v.replaceChildren();
+  v.append(el("a",{class:"back",href:"#home",text:"← 커리큘럼"}));
+  v.append(el("h1",{text:"질문 노트"}));
+  v.append(el("p",{class:"muted",text:"공부하다 남긴 질문과 받은 답을 모아 둡니다. 강마다 아래쪽 질문 칸에서 새 질문을 남길 수 있습니다."}));
+  if (!state.questions.length) { v.append(el("p",{text:"아직 남긴 질문이 없습니다. 강의 아래쪽 질문 칸에서 첫 질문을 남겨 보세요."})); return; }
+  const groups = {};
+  state.questions.forEach(q => (groups[q.lesson] ||= []).push(q));
+  Object.keys(groups).map(Number).sort((a,b)=> (a||99)-(b||99)).forEach(k => {
+    v.append(el("h2",{text: LESSON_LABEL[k] || "기타"}));
+    groups[k].forEach(q => v.append(qaItem(q)));
+  });
+}
+
+function renderSettings(){
+  current = {view:"settings", n:null};
+  const v = $("#view"); v.replaceChildren();
+  v.append(el("a",{class:"back",href:"#home",text:"← 커리큘럼"}));
+  v.append(el("h1",{text:"구글 시트 연결"}));
+  v.append(el("p",{class:"muted",text:"연결하면 진도와 답, 질문이 구글 시트에 저장되어 어느 기기에서든 이어집니다. 기기마다 한 번씩 입력합니다."}));
+  const url = el("input",{id:"apiUrl",type:"url",placeholder:"https://script.google.com/macros/s/…/exec",autocomplete:"off"});
+  url.value = lsGet("api-url") || (DEFAULT_API_URL.startsWith("https://") ? DEFAULT_API_URL : "");
+  const tok = el("input",{id:"apiToken",type:"password",placeholder:"Apps Script setup에서 받은 토큰",autocomplete:"off"});
+  tok.value = token();
+  const msg = el("span",{class:"msg",id:"setMsg"});
+  v.append(el("div",{class:"form"},
+    el("label",{for:"apiUrl",text:"Apps Script 웹 앱 주소"}), url,
+    el("label",{for:"apiToken",text:"토큰"}), tok,
+    el("div",{class:"actions"},
+      el("button",{class:"btn",type:"button",text:"연결하기",onclick:async()=>{
+        const u = url.value.trim(), t = tok.value.trim();
+        if (!u.startsWith("https://script.google.com/")) { msg.textContent = "Apps Script 웹 앱 주소는 https://script.google.com/ 으로 시작합니다."; return; }
+        if (!t) { msg.textContent = "토큰을 넣어 주세요."; return; }
+        lsSet("api-url", u); lsSet("token", t);
+        msg.textContent = "연결을 확인하는 중입니다.";
+        await sync(true);
+        msg.textContent = state.sync === "synced" ? "연결됐습니다. 진도를 시트에서 불러왔습니다." : (state.sync === "denied" ? "토큰이 맞지 않습니다." : "연결하지 못했습니다. 주소를 확인해 주세요.");
+      }}),
+      el("button",{class:"btn ghost",type:"button",text:"연결 끊기",onclick:()=>{ lsSet("token",""); tok.value=""; renderSync(); msg.textContent = "이 기기의 연결을 끊었습니다. 진도는 이 기기에만 저장됩니다."; }}),
+      msg)));
+}
+
+/* ---------- 동작 ---------- */
+function slot(n){ return state.progress.lessons[String(n)] ||= {done:false, answers:[]}; }
+
+function submit(n){
+  const L = LESSONS[n-1], msg = $("#gradeMsg");
+  const answers = L.quiz.map((_,i) => ($(`#ans-${n}-${i}`).value || "").trim());
+  if (answers.every(a => !a)) { msg.textContent = "답을 하나 이상 적어 주세요."; return; }
+  const s = slot(n), sent = [];
+  answers.forEach((a,i) => {
+    if (!a) return;
+    if (s.answers[i] && s.answers[i].a === a) return;
+    s.answers[i] = {a, verdict:"", feedback:""};
+    sent.push({q:i, answer:a});
+  });
+  for (let i=0;i<L.quiz.length;i++) if (s.answers[i] === undefined) s.answers[i] = null;
+  if (!sent.length) { msg.textContent = "바뀐 답이 없습니다."; return; }
+  if (state.progress.last < n) state.progress.last = n;
+  save("saveAnswers", {lesson:n, answers:sent, last:state.progress.last});
+  msg.textContent = connected()
+    ? `${sent.length}문항을 제출했습니다. Claude Code에서 "인프라 공부 채점해 줘"라고 하면 결과가 여기에 붙습니다.`
+    : `${sent.length}문항을 이 기기에 저장했습니다. 채점을 받으려면 구글 시트를 연결해 주세요.`;
+}
+
+function finish(n){
+  const s = slot(n);
+  if (!s.done) {
+    s.done = true;
+    if (state.progress.last <= n) state.progress.last = Math.min(n+1, LESSONS.length);
+    save("setDone", {lesson:n, done:true, last:state.progress.last});
+    toast(`${label(n)} 완료`);
+  }
+  location.hash = n<LESSONS.length ? "#l"+(n+1) : "#home";
+}
+
+function ask(n){
+  const box = $("#askBox"), msg = $("#askMsg");
+  const q = (box.value || "").trim();
+  if (!q) { msg.textContent = "질문을 적어 주세요."; return; }
+  if (!connected()) { msg.textContent = "질문을 남기려면 구글 시트를 연결해 주세요."; return; }
+  state.questions.push({id:"local-"+Date.now(), lesson:n, q, a:"", at:new Date().toISOString()});
+  box.value = ""; lsSet("draft-ask-"+n, "");
+  save("ask", {lesson:n, question:q});
+  msg.textContent = "질문을 남겼습니다. Claude Code에서 답을 달면 아래에 보입니다.";
+}
+
+/* ---------- 시작 ---------- */
+function boot(){
+  const hash = location.hash || "";
+  const m = /[#&]k=([A-Za-z0-9_-]{8,})/.exec(hash);
+  if (m) { lsSet("token", m[1]); history.replaceState(null, "", location.pathname + location.search + "#home"); }
+  state.progress = normalize(lsGet("progress-cache"));
+  state.questions = lsGet("questions-cache") || [];
+  window.addEventListener("hashchange", route);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(false); });
+  route(); renderSync();
+  sync(true);
+}
+boot();
+</script>
+</body>
+</html>
