@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>인프라 첫걸음</title>
-<meta name="description" content="쿠버네티스·클라우드·네트워크를 처음부터 배우는 개인 공부 노트">
+<meta name="description" content="쿠버네티스·클라우드·네트워크와 IoT를 처음부터 배우는 개인 공부 노트">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a7562">
 <link rel="manifest" href="manifest.webmanifest">
@@ -128,6 +128,12 @@ img{max-width:100%}
 input[type=url],input[type=password]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .source{font-size:13px;margin-top:28px}
+.tabs{display:flex;gap:4px;padding:4px;margin:0 0 18px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.tab{flex:1;appearance:none;border:0;border-radius:7px;padding:9px 12px;font:inherit;font-weight:700;font-size:15px;color:var(--muted);background:transparent;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lessons .soon{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:13px 4px;border-bottom:1px solid var(--line);color:var(--muted)}
+.lessons .soon .t{font-weight:500;min-width:0}
 </style>
 </head>
 <body>
@@ -758,6 +764,110 @@ curl -v https://example.com <span class="c"># HTTP까지 가는지, 어디서 �
 <div class="callout"><b>API가 느릴 때 나눠 보기</b>응답 시간 = 네트워크 지연 + 앱 처리 + DB 쿼리입니다. 같은 요청을 서버 안에서 보냈을 때도 느리면 네트워크가 아니라 앱이나 DB 쪽입니다.</div>
 </template>
 
+
+<!-- ───────── IoT ───────── -->
+<template id="t101">
+<p>IoT 과정은 인프라 과정과 따로 공부해도 되지만, 기본 과정 1강(서버·IP·포트)과 심화 7강(TCP·TLS·HTTP)을 먼저 보면 훨씬 쉽습니다. 강의에 나오는 물류센터와 장비 구성은 공부용으로 만든 <b>가상의 예시</b>입니다.</p>
+
+<p><b>IoT(Internet of Things)는 사물이 스스로 값을 재서 네트워크로 보내는 것입니다.</b> 웹 서비스에서는 사람이 버튼을 눌러야 요청이 옵니다. IoT에서는 카메라, 지게차, 로봇 같은 기계가 밤낮없이 알아서 요청을 보냅니다.</p>
+
+<h2>네 개의 층</h2>
+<p>물류센터의 IoT 시스템은 거의 다 아래 네 층으로 나뉩니다. 식당으로 비유하면 산지, 손질장, 본점 주방, 손님 식탁입니다.</p>
+<div class="tbl"><table>
+<tr><th>층</th><th>비유</th><th>하는 일</th><th>예시</th></tr>
+<tr><td>센서</td><td>산지</td><td>세상을 재서 숫자·사진으로 바꿉니다</td><td>카메라, LiDAR, GPS, RFID 리더, 무게 센서</td></tr>
+<tr><td>엣지</td><td>현장 손질장</td><td>원재료를 현장에서 다듬어 필요한 것만 남깁니다</td><td>도크 옆 GPU PC, 지게차에 실은 소형 PC</td></tr>
+<tr><td>서버</td><td>본점 주방</td><td>모인 결과를 저장하고 업무 판정을 합니다</td><td>쿠버네티스에 뜬 백엔드 서비스와 DB</td></tr>
+<tr><td>화면</td><td>손님 식탁</td><td>사람이 보고 판단할 수 있게 보여 줍니다</td><td>관제 웹, 3D 지도, 태블릿, 경광등</td></tr>
+</table></div>
+<p>여기서 <b>엣지(edge)</b>는 "네트워크의 가장자리", 즉 데이터가 생기는 현장 바로 옆이라는 뜻입니다. 클라우드가 멀리 있는 본점이라면 엣지는 현장에 둔 분점입니다.</p>
+
+<h2>가상 물류센터에서 박스 하나 세기</h2>
+<p>출고 도크(트럭에 짐을 싣는 문)에서 나가는 박스 수가 출고 지시와 맞는지 자동으로 확인하는 시스템을 생각해 봅시다.</p>
+<ol class="flow">
+<li><b>센서: 카메라와 LiDAR가 찍습니다</b>도크 위 카메라 여러 대가 1초에 몇 장씩 사진을 찍고, LiDAR가 짐의 모양과 부피를 잽니다.</li>
+<li><b>엣지: 현장 PC가 박스를 셉니다</b>도크 옆 GPU PC가 사진에서 박스를 찾아 번호를 붙이고, 문을 지나간 박스만 셉니다. 남는 것은 "박스 37개, 몇 시 몇 분" 같은 작은 결과입니다.</li>
+<li><b>서버: 결과를 받아 판정합니다</b>엣지가 결과를 HTTPS나 메시지로 보내면, 서버가 출고 지시(40개)와 비교해 "3개 부족"이라고 판정하고 DB에 남깁니다.</li>
+<li><b>화면: 사람에게 알립니다</b>관제 화면에 실시간으로 표시하고, 도크의 경광등을 빨간색으로 켭니다. 경광등도 서버나 엣지가 명령을 보내 켜는 IoT 장비입니다.</li>
+</ol>
+<p>값은 위로만 가지 않습니다. 서버는 "이번 트럭의 출고 지시는 이것", "검증 시작"처럼 <b>명령을 아래로</b> 내려보내기도 합니다. 그래서 IoT 통신은 보통 양방향입니다.</p>
+
+<h2>왜 엣지에서 먼저 처리하나</h2>
+<ul>
+<li><b>대역폭</b>: 고화질 카메라 한 대의 영상은 대략 수~수십 Mbps입니다. 카메라가 여러 대면 현장 인터넷 회선, 특히 LTE나 Wi-Fi로는 다 올리기 어렵습니다. 결과 숫자는 몇 KB면 됩니다.</li>
+<li><b>끊김</b>: 현장 회선은 자주 끊깁니다. 서버까지 가야 판정할 수 있으면, 회선이 끊긴 동안 도크 전체가 멈춥니다.</li>
+<li><b>속도</b>: 경광등은 박스가 지나간 순간 켜져야 합니다. 멀리 있는 서버를 왕복하면 늦습니다.</li>
+<li><b>보안</b>: 사람 얼굴이 찍힌 원본 영상을 밖으로 내보내지 않아도 됩니다.</li>
+</ul>
+<div class="callout"><b>원본은 필요할 때만 올린다</b>엣지가 결과만 보낸다고 원본을 버리는 것은 아닙니다. 판정이 틀렸을 때 확인하려고 사진이나 짧은 영상은 따로 저장소(Object Storage)에 올려 둡니다. 인프라 기본 2강의 Object Storage가 여기서 쓰입니다.</div>
+
+<h2>웹 API와 무엇이 다른가</h2>
+<p>받는 쪽 서버 코드는 평범한 Spring 서비스처럼 보입니다. 하지만 보내는 쪽이 사람이 아니라 기계라서 신경 쓸 것이 달라집니다.</p>
+<div class="tbl"><table>
+<tr><th>상황</th><th>무슨 일이 생기나</th><th>서버가 하는 일</th></tr>
+<tr><td>같은 메시지가 두 번 온다</td><td>응답을 못 받은 장비가 다시 보냅니다</td><td>메시지에 고유 번호를 두고, 이미 받은 것이면 무시합니다(멱등 처리)</td></tr>
+<tr><td>장비가 조용히 죽는다</td><td>에러도 없이 그냥 안 옵니다</td><td>몇 초마다 "살아 있어요"(하트비트)를 받고, 끊기면 오프라인으로 표시합니다</td></tr>
+<tr><td>시각이 두 개다</td><td>장비가 잰 시각과 서버가 받은 시각이 다릅니다. 끊겼다 몰아서 보내면 몇 분씩 차이 납니다</td><td>둘 다 저장하고, 판정에는 장비 시각을 씁니다. 장비 시계가 맞도록 시간 동기화(NTP)도 챙깁니다</td></tr>
+<tr><td>로그인할 사람이 없다</td><td>아이디·비밀번호를 칠 수 없습니다</td><td>장비마다 미리 발급한 키(디바이스 키)나 인증서로 확인합니다</td></tr>
+</table></div>
+
+<h2>앞으로 배울 것</h2>
+<p>IoT 기초 2~7강에서는 각 층을 하나씩 봅니다. 센서(2강), 엣지(3강), 층 사이를 잇는 통신 방식(4~6강), 위치와 좌표(7강) 순서입니다. 비전 1~3강은 카메라와 LiDAR로 물체를 찾는 원리를, 현장 사례 1~6강은 가상 물류센터의 시스템을 처음부터 끝까지 따라갑니다.</p>
+</template>
+
+<template id="t102">
+<p>센서는 세상을 숫자로 바꾸는 장치입니다. 서버 개발자가 센서를 직접 다루지는 않지만, <b>어떤 센서가 무엇을 잘 재고 어디서 틀리는지</b>를 알아야 들어온 값을 믿을지 말지 판단할 수 있습니다.</p>
+
+<h2>한눈에 보기</h2>
+<div class="tbl"><table>
+<tr><th>센서</th><th>재는 것</th><th>나오는 데이터</th><th>약한 곳</th></tr>
+<tr><td>카메라</td><td>색, 모양, 글자</td><td>사진·영상</td><td>어둠, 역광, 가려짐. 거리는 잘 모름</td></tr>
+<tr><td>LiDAR</td><td>거리와 3D 모양</td><td>점 수십만 개(포인트클라우드)</td><td>색과 글자를 못 읽음. 비·먼지, 유리</td></tr>
+<tr><td>GPS·RTK</td><td>지구 위 위치(위도·경도)</td><td>좌표 몇 개</td><td>실내·건물 사이에서 신호가 막힘</td></tr>
+<tr><td>RFID</td><td>근처 태그의 ID</td><td>태그 번호</td><td>금속·액체 근처, 옆 태그까지 읽힘</td></tr>
+<tr><td>무게·거리·높이 센서</td><td>하중, 떨어진 거리, 포크 높이</td><td>숫자 하나</td><td>진동, 설치 위치 오차</td></tr>
+</table></div>
+
+<h2>카메라: 사람 눈 대신</h2>
+<p>현장 카메라는 크게 두 가지입니다.</p>
+<ul>
+<li><b>CCTV(IP 카메라)</b>: 영상을 계속 흘려보냅니다. 보통 <b>RTSP</b>라는 방식으로 영상 스트림을 꺼내 갑니다. 값이 싸고 설치가 쉽지만, 압축 영상이라 화질이 손해를 봅니다.</li>
+<li><b>산업용 비전 카메라</b>: 필요한 순간에 고해상도 한 장을 정확히 찍습니다. 랜선 하나로 데이터와 전기를 같이 받는 <b>PoE</b>를 많이 쓰고, 데이터가 커서 PC와 직접 연결하기도 합니다. 라벨 글자처럼 작은 것을 읽어야 할 때 씁니다.</li>
+</ul>
+<p>카메라 사진에는 거리 정보가 없습니다. 박스가 큰 건지 가까운 건지 사진만으로는 헷갈립니다. 그래서 크기나 부피가 중요하면 LiDAR를 함께 씁니다.</p>
+
+<h2>LiDAR: 레이저 줄자 수십만 개</h2>
+<p>LiDAR는 레이저를 쏘고 되돌아오는 시간으로 거리를 잽니다. 이걸 1초에 수십만 번, 사방으로 합니다. 결과는 <b>점의 구름(포인트클라우드)</b>이라 불리는 3D 점 묶음입니다. 점 하나가 "이 방향으로 4.27m에 무언가 있다"입니다.</p>
+<ul>
+<li>조명이 없어도 됩니다. 스스로 빛을 쏘기 때문입니다.</li>
+<li>거리가 cm 단위로 정확해서 부피를 재거나, 사람이 위험 구역에 들어왔는지 판정하는 데 좋습니다.</li>
+<li>대신 데이터가 큽니다. LiDAR 한 대가 대략 수십 Mbps를 쏟아 냅니다. 원본을 서버로 보내지 않고 엣지에서 처리하는 대표 이유입니다.</li>
+</ul>
+
+<h2>GPS와 RTK: 야외 위치</h2>
+<p>휴대폰 GPS는 오차가 수 m입니다. 야적장에서 "어느 칸에 내려놨나"를 구분하기에는 너무 큽니다.</p>
+<p><b>RTK</b>는 위치를 정확히 아는 <b>기준국</b>을 하나 둡니다. 기준국도 같은 위성 신호를 받으니, "지금 위성 신호가 이만큼 틀어져 있다"를 알 수 있습니다. 이 보정 정보를 지게차에 실시간으로 보내 주면 오차가 수 cm로 줄어듭니다. 같은 시험지를 푼 옆 사람이 정답지와 비교해 "오늘 문제는 다들 3점씩 틀리게 채점됐다"고 알려 주는 셈입니다.</p>
+<div class="callout warn"><b>실내에서는 못 쓴다</b>위성 신호는 지붕을 뚫지 못합니다. 창고 안에서는 LiDAR로 주변을 보며 위치를 맞히는 SLAM이나, 바닥·랙에 붙인 RFID 태그를 씁니다. IoT 7강에서 자세히 봅니다.</div>
+
+<h2>RFID: 안 보여도 읽는 이름표</h2>
+<p>RFID는 <b>태그</b>(이름표)와 <b>리더</b>(읽는 기계), 리더에 달린 <b>안테나</b>로 이뤄집니다. 물류에서 흔한 수동형 태그는 배터리가 없습니다. 리더가 쏜 전파의 힘으로 잠깐 깨어나 자기 번호를 대답합니다.</p>
+<ul>
+<li><b>바코드보다 좋은 점</b>: 가려져 있어도, 여러 개를 한꺼번에, 사람이 찍지 않아도 읽습니다.</li>
+<li><b>골치 아픈 점</b>: 금속과 액체가 전파를 방해합니다. 반대로 너무 잘 읽혀서 옆 칸 태그까지 들어옵니다. 그래서 "가장 세게 읽힌 태그", "왼쪽 안테나와 오른쪽 안테나 중 어느 쪽" 같은 판정 규칙이 필요합니다.</li>
+</ul>
+
+<h2>숫자 하나짜리 센서들</h2>
+<p>지게차 포크 밑의 <b>로드셀</b>은 짐 무게를, 거리 센서는 앞 물체까지 거리를, 높이 센서는 포크가 몇 층 높이에 있는지를 잽니다. 단순해 보여도 "짐을 들었다, 내려놨다"를 판단하는 핵심 근거가 됩니다. 무게가 갑자기 늘면 들었고, 줄면 내려놓은 것입니다.</p>
+
+<h2>센서는 틀린다</h2>
+<p>모든 센서는 잡음과 오차가 있습니다. 그래서 현장 시스템은 보통 이렇게 합니다.</p>
+<ul>
+<li><b>여러 센서를 합칩니다(센서 퓨전)</b>: 카메라로 라벨을 읽고, LiDAR로 크기를 재고, 무게로 들었는지 확인합니다. 하나가 틀려도 나머지가 잡아 줍니다.</li>
+<li><b>값과 함께 믿음 정도를 보냅니다</b>: "박스일 확률 0.93"처럼 신뢰도(confidence)를 같이 보내고, 서버는 기준보다 낮으면 사람이 확인하게 돌립니다.</li>
+<li><b>원본 증거를 남깁니다</b>: 판정이 의심스러울 때 다시 볼 수 있게 사진을 같이 저장합니다.</li>
+</ul>
+</template>
+
 <script>
 const LESSONS = [
   {n:1, title:"서버란 무엇인가", sub:"노트북의 bootRun과 dev 서버는 뭐가 다른가", quiz:[
@@ -821,18 +931,61 @@ const LESSONS = [
     {q:"API가 401을 돌려줄 때와 403을 돌려줄 때는 어떻게 다른가요?", key:"401은 누구인지 모름(토큰 없음·만료, refresh로 갱신). 403은 누구인지는 알지만 권한이 없음(토큰의 권한 범위 밖)."},
     {q:"회선을 100Mbps에서 1Gbps로 올렸는데 작은 API 요청은 별로 빨라지지 않았습니다. 왜 그럴까요?", key:"대역폭(차선 수)만 늘었고 지연 시간(한 대가 도착하는 시간)은 그대로이기 때문. 작은 요청은 지연 시간과 서버 처리 시간이 좌우한다."}]}
 ];
-const BASIC_COUNT = 8;
-function label(n){ return n <= BASIC_COUNT ? n + "강" : "심화 " + (n - BASIC_COUNT); }
-const TRACKS = [
-  {key:"basic", title:"기본 과정", desc:"서버부터 시작해, 내 커밋이 dev 파드로 뜨기까지 따라갑니다.", has: n => n <= BASIC_COUNT},
-  {key:"adv", title:"심화: 네트워크", desc:"「후니의 쉽게 쓴 시스코 네트워킹」에서 백엔드 개발자에게 필요한 부분을 골라, 지금 클라우드 환경과 이어서 정리했습니다.", has: n => n > BASIC_COUNT}
+/* IoT 트랙 강 목록. 번호는 101부터(시트의 lesson 칸이 숫자라 인프라 1~15와 겹치지 않게 한다).
+   본문은 iot/t<번호>.html. 퀴즈와 본문이 둘 다 있어야 "준비된 강"으로 열린다.
+   공개 저장소로 빌드되므로 회사·고객사·현장·내부 시스템 이름, 장비 모델명, 주소·포트·토픽 경로를 쓰지 않는다. */
+const IOT_LESSONS = [
+  {n:101, title:"IoT의 네 층", sub:"센서 → 엣지 → 서버 → 화면, 값 하나가 지나는 길", quiz:[
+    {q:"도크 카메라 4대의 영상을 전부 서버로 보내지 않고, 현장의 엣지 PC가 먼저 박스를 센 다음 결과만 보내는 이유를 두 가지 말해 보세요.", key:"(1) 영상은 대당 수~수십 Mbps라 현장 회선(특히 LTE·Wi-Fi)으로 다 올리기 어렵고 비용도 크다. (2) 회선이 끊겨도 현장에서 판정과 경광등 알림이 계속 돌아야 한다. 그 밖에 응답이 빨라야 한다(왕복 지연), 원본 영상을 밖으로 내보내지 않아 보안·개인정보에 유리하다도 정답."},
+    {q:"사람이 누르는 웹 API와 비교해, 장비가 보내는 데이터를 받는 서버가 더 신경 써야 할 것을 두 가지 말해 보세요.", key:"같은 메시지가 두 번 올 수 있다(재전송 → 멱등하게 처리), 장비가 조용히 죽을 수 있다(하트비트로 살아 있는지 확인), 시각이 두 개다(장비가 잰 시각과 서버가 받은 시각), 사람이 아니라 장비를 인증해야 한다(디바이스 키), 순서가 뒤바뀌어 올 수 있다 중 두 가지."},
+    {q:"네 층 가운데 백엔드 개발자가 주로 맡는 층은 어디이고, 거기서 하는 일을 세 가지 말해 보세요.", key:"서버 층. 장비 데이터 받기(수신 API·메시지 구독), 저장하기, 비즈니스 판정(재고 생성, 검증 결과 등), 화면으로 실시간 전달, 장비에 명령 내려보내기 중 세 가지."}]},
+  {n:102, title:"센서가 재는 것", sub:"카메라, LiDAR, GPS·RTK, RFID, 무게 센서", quiz:[
+    {q:"야외 야적장 지게차의 위치를 잴 때 일반 GPS 대신 RTK를 쓰는 이유는 무엇이고, 같은 장비를 창고 안에서 쓰기 어려운 이유는 무엇일까요?", key:"일반 GPS는 오차가 수 m라 칸(구역)을 구분하지 못한다. RTK는 위치를 아는 기준국의 보정 정보를 받아 오차를 수 cm로 줄인다. 실내에서는 위성 신호가 지붕에 막혀 GPS 자체가 잡히지 않으므로 SLAM·RFID 같은 다른 방법을 쓴다."},
+    {q:"카메라와 LiDAR가 각각 잘하는 것과 못하는 것을 하나씩 말해 보세요.", key:"카메라: 색·글자·바코드를 읽는다 / 거리 측정이 약하고 조명·역광에 약하다. LiDAR: 거리와 모양(3D)을 정확히 재고 어두워도 된다 / 색과 글자를 읽지 못한다. 그래서 둘을 함께 쓴다."},
+    {q:"팔레트 위치를 바코드 대신 RFID로 알아내면 좋은 점과 주의할 점을 하나씩 말해 보세요.", key:"좋은 점: 보이지 않아도(가려져도) 전파로 읽고, 한 번에 여러 개를 읽으며, 사람이 일일이 찍지 않아도 된다. 주의할 점: 금속·액체 근처에서 잘 안 읽히고, 옆 칸 태그까지 읽혀서 어느 것이 진짜인지 판정이 필요하며, 태그·리더 비용이 든다."}]},
+  {n:103, title:"엣지 컴퓨팅", sub:"현장에서 먼저 처리하는 이유와 끊김에 대비하는 법", quiz:[]},
+  {n:104, title:"pub/sub과 MQTT", sub:"토픽, QoS, 공유 구독", quiz:[]},
+  {n:105, title:"Kafka", sub:"쌓아 두고 나눠 읽는 메시지 창고", quiz:[]},
+  {n:106, title:"그 밖의 통로", sub:"REST, gRPC, HTTP/3, ZeroMQ, WebSocket", quiz:[]},
+  {n:107, title:"위치와 좌표", sub:"GPS·RTK, SLAM, 좌표계 변환", quiz:[]},
+  {n:108, title:"2D 비전", sub:"검출, 추적, 글자 읽기", quiz:[]},
+  {n:109, title:"3D 비전", sub:"포인트클라우드로 사람과 부피를 재기", quiz:[]},
+  {n:110, title:"모델을 현장에서 돌리기", sub:"GPU, ONNX·TensorRT, VLM", quiz:[]},
+  {n:111, title:"ROS2", sub:"엣지 소프트웨어의 뼈대", quiz:[]},
+  {n:112, title:"출고 검증 도크", sub:"카메라와 LiDAR로 나가는 박스 세기", quiz:[]},
+  {n:113, title:"야적장 지게차", sub:"위치·사진·판정이 재고가 되기까지", quiz:[]},
+  {n:114, title:"로봇", sub:"AMR, 무인지게차, VDA 5050", quiz:[]},
+  {n:115, title:"LiDAR 안전 관제와 현장 장비", sub:"점군은 현장에 두고 판정만 서버로", quiz:[]},
+  {n:116, title:"총정리", sub:"센서 값 하나가 화면에 뜨기까지", quiz:[]}
 ];
+/* ---------- 트랙: 인프라와 IoT ---------- */
+LESSONS.push(...IOT_LESSONS);
+const GROUPS = [
+  {key:"infra", title:"인프라", h1:"인프라 첫걸음", eyebrow:"쿠버네티스 · 클라우드 · 네트워크", lastKey:"last", first:1},
+  {key:"iot", title:"IoT", h1:"IoT 첫걸음", eyebrow:"센서 · 엣지 · 메시징 · 비전", lastKey:"lastIot", first:101}
+];
+const TRACKS = [
+  {key:"basic", group:"infra", from:1, to:8, prefix:"", suffix:"강", title:"기본 과정", desc:"서버부터 시작해, 내 커밋이 dev 파드로 뜨기까지 따라갑니다."},
+  {key:"adv", group:"infra", from:9, to:15, prefix:"심화 ", suffix:"", title:"심화: 네트워크", desc:"「후니의 쉽게 쓴 시스코 네트워킹」에서 백엔드 개발자에게 필요한 부분을 골라, 지금 클라우드 환경과 이어서 정리했습니다."},
+  {key:"iot-basic", group:"iot", from:101, to:107, prefix:"IoT ", suffix:"", title:"IoT 기초", desc:"센서가 잰 값이 서버까지 오는 길과, 그 길에 쓰는 통신 방식을 익힙니다."},
+  {key:"iot-vision", group:"iot", from:108, to:110, prefix:"비전 ", suffix:"", title:"비전", desc:"카메라와 LiDAR로 물체를 찾고, 세고, 읽는 원리를 봅니다."},
+  {key:"iot-field", group:"iot", from:111, to:116, prefix:"사례 ", suffix:"", title:"현장 사례", desc:"가상의 물류센터를 무대로, 앞에서 배운 기술이 실제 시스템에서 어떻게 엮이는지 따라갑니다."}
+];
+const LESSON_BY_N = new Map(LESSONS.map(L => [L.n, L]));
+function lessonOf(n){ return LESSON_BY_N.get(n); }
+function trackOf(n){ return TRACKS.find(T => n >= T.from && n <= T.to); }
+function groupOf(n){ const T = trackOf(n); return GROUPS.find(G => G.key === (T ? T.group : "infra")); }
+function isReady(n){ const L = lessonOf(n); return !!(L && L.quiz.length && document.getElementById("t"+n)); }
+function groupSeq(key){ return LESSONS.filter(L => trackOf(L.n).group === key && isReady(L.n)).map(L => L.n); }
+function neighbors(n){ const seq = groupSeq(groupOf(n).key), i = seq.indexOf(n); return {prev: i > 0 ? seq[i-1] : null, next: i >= 0 && i < seq.length-1 ? seq[i+1] : null}; }
+function lastOf(key){ const G = GROUPS.find(X => X.key === key); return state.progress[G.lastKey]; }
+function setLast(n){ state.progress[groupOf(n).lastKey] = n; }
+function label(n){ const T = trackOf(n); return T.prefix + (n - T.from + 1) + T.suffix; }
 const LESSON_LABEL = {0:"강의 밖 질문"};
 LESSONS.forEach(L => LESSON_LABEL[L.n] = label(L.n) + " " + L.title);
-
 /* ---------- 저장소: 구글 시트 (Apps Script) ---------- */
 const DEFAULT_API_URL = "__API_URL__";
-const state = { progress: {lessons:{}, last:1}, questions: [], sync: "local" };
+const state = { progress: {lessons:{}, last:1, lastIot:101}, questions: [], sync: "local" };
 let syncing = false, lastPull = 0;
 
 const $ = s => document.querySelector(s);
@@ -861,9 +1014,12 @@ async function call(action, payload){
 }
 
 function normalize(p){
-  const out = {lessons:{}, last: 1};
+  const out = {lessons:{}, last: 1, lastIot: 101};
   if (p && typeof p === "object") {
-    const n = Number(p.last); if (n>=1 && n<=LESSONS.length) out.last = n;
+    GROUPS.forEach(G => {
+      const n = Number(p[G.lastKey]);
+      out[G.lastKey] = lessonOf(n) && groupOf(n).key === G.key ? n : G.first;
+    });
     if (p.lessons && typeof p.lessons === "object") {
       for (const [k,v] of Object.entries(p.lessons)) {
         if (!v || typeof v !== "object") continue;
@@ -874,7 +1030,7 @@ function normalize(p){
   return out;
 }
 function fromServer(j){
-  const p = {last: Number(j.last) || 1, lessons:{}};
+  const p = {last: Number(j.last) || 1, lastIot: Number(j.lastIot) || 101, lessons:{}};
   const slot = k => (p.lessons[String(k)] ||= {done:false, answers:[]});
   (j.lessons || []).forEach(r => { slot(r.lesson).done = !!r.done; });
   (j.answers || []).forEach(r => { slot(r.lesson).answers[Number(r.q)] = {a:r.answer, verdict:r.verdict, feedback:r.feedback}; });
@@ -918,7 +1074,7 @@ function lessonState(n){ return state.progress.lessons[String(n)] || {done:false
 function statusOf(n){
   const s = lessonState(n);
   if (s.done) return ["done","완료"];
-  if (n === state.progress.last) return ["now", s.answers.some(Boolean) ? "퀴즈 중" : "지금 여기"];
+  if (n === lastOf(groupOf(n).key)) return ["now", s.answers.some(Boolean) ? "퀴즈 중" : "지금 여기"];
   if (s.answers.some(Boolean)) return ["ing","퀴즈 중"];
   return ["", "예정"];
 }
@@ -937,8 +1093,8 @@ function renderSync(){
 let current = {view:null, n:null};
 function route(){
   const h = (location.hash || "#home").slice(1);
-  const m = /^l(\d{1,2})$/.exec(h);
-  if (m && Number(m[1]) >= 1 && Number(m[1]) <= LESSONS.length) renderLesson(Number(m[1]));
+  const m = /^l(\d{1,3})$/.exec(h);
+  if (m && isReady(Number(m[1]))) renderLesson(Number(m[1]));
   else if (h === "notes") renderNotes();
   else if (h === "settings") renderSettings();
   else renderHome();
@@ -951,23 +1107,40 @@ function refresh(){
   else if (current.view === "notes") renderNotes();
 }
 
+function currentGroup(){ const g = lsGet("group"); return GROUPS.some(G => G.key === g) ? g : "infra"; }
 function renderHome(){
   current = {view:"home", n:null};
+  const G = GROUPS.find(X => X.key === currentGroup());
   const v = $("#view"); v.replaceChildren();
-  const TOTAL = LESSONS.length;
-  const doneCount = LESSONS.filter(L => lessonState(L.n).done).length;
-  v.append(el("div",{class:"eyebrow",text:"쿠버네티스 · 클라우드 · 네트워크"}));
-  v.append(el("h1",{text:"인프라 첫걸음"}));
-  v.append(el("p",{class:"muted",text:"아예 모르는 상태에서 시작합니다. 강마다 설명을 읽고 퀴즈 3문항에 답을 제출하면, Claude Code에서 채점해 결과를 붙여 줍니다."}));
-  const L = LESSONS[state.progress.last-1];
-  const ls = lessonState(L.n);
-  const allDone = doneCount === TOTAL;
-  v.append(el("div",{class:"resume"},
-    el("span",{class:"k",text: allDone ? `${TOTAL}개 강을 모두 마쳤습니다` : `${doneCount}/${TOTAL}개 강 완료 · 이어서 할 곳`}),
-    el("span",{class:"v",text: allDone ? "복습하거나 질문 노트를 다시 보세요" : `${label(L.n)} ${L.title}` + (ls.answers.some(Boolean) && !ls.done ? " · 퀴즈 이어서" : "")}),
-    el("div",{class:"actions"}, el("a",{class:"btn",href: allDone ? "#notes" : "#l"+L.n, text: allDone ? "질문 노트 보기" : "이어서 공부하기"}))));
-  TRACKS.forEach(T => {
-    const items = LESSONS.filter(X => T.has(X.n));
+
+  const tabs = el("div",{class:"tabs",role:"tablist","aria-label":"공부 과정 고르기"});
+  GROUPS.forEach(X => tabs.append(el("button",{class:"tab",type:"button",role:"tab","aria-selected":String(X.key === G.key),text:X.title,
+    onclick:()=>{ lsSet("group", X.key); renderHome(); }})));
+  v.append(tabs);
+
+  v.append(el("div",{class:"eyebrow",text:G.eyebrow}));
+  v.append(el("h1",{text:G.h1}));
+  v.append(el("p",{class:"muted",text: G.key === "iot"
+    ? "센서와 엣지, 메시징, 비전을 기초부터 배우고, 가상 물류센터의 시스템으로 이어 봅니다. 강마다 퀴즈 3문항에 답을 제출하면 Claude Code에서 채점해 결과를 붙여 줍니다."
+    : "아예 모르는 상태에서 시작합니다. 강마다 설명을 읽고 퀴즈 3문항에 답을 제출하면, Claude Code에서 채점해 결과를 붙여 줍니다."}));
+
+  const all = LESSONS.filter(X => trackOf(X.n).group === G.key);
+  const ready = all.filter(X => isReady(X.n));
+  const doneCount = ready.filter(X => lessonState(X.n).done).length;
+  const allDone = ready.length > 0 && doneCount === ready.length;
+  const lastN = lastOf(G.key);
+  const L = isReady(lastN) ? lessonOf(lastN) : ready[0];
+  if (L) {
+    const ls = lessonState(L.n);
+    const doneText = ready.length < all.length ? `준비된 ${ready.length}개 강을 모두 마쳤습니다` : `${all.length}개 강을 모두 마쳤습니다`;
+    v.append(el("div",{class:"resume"},
+      el("span",{class:"k",text: allDone ? doneText : `${doneCount}/${ready.length}개 강 완료 · 이어서 할 곳`}),
+      el("span",{class:"v",text: allDone ? (ready.length < all.length ? "다음 강이 준비되면 여기에 나타납니다" : "복습하거나 질문 노트를 다시 보세요") : `${label(L.n)} ${L.title}` + (ls.answers.some(Boolean) && !ls.done ? " · 퀴즈 이어서" : "")}),
+      el("div",{class:"actions"}, el("a",{class:"btn",href: allDone ? "#notes" : "#l"+L.n, text: allDone ? "질문 노트 보기" : "이어서 공부하기"}))));
+  }
+
+  TRACKS.filter(T => T.group === G.key).forEach(T => {
+    const items = all.filter(X => trackOf(X.n) === T);
     const done = items.filter(X => lessonState(X.n).done).length;
     v.append(el("h2",{text:T.title}));
     v.append(el("p",{class:"muted",text:`${T.desc} ${done}/${items.length}강 완료.`}));
@@ -976,25 +1149,34 @@ function renderHome(){
     v.append(bar);
     const ul = el("ol",{class:"lessons"});
     items.forEach((X, idx) => {
-      const [c, lab] = statusOf(X.n);
-      ul.append(el("li",{}, el("a",{href:"#l"+X.n},
-        el("span",{class:"num",text: String(idx+1).padStart(2,"0")}),
-        el("span",{class:"t",text:X.title}, el("span",{class:"s",text:X.sub})),
-        el("span",{class:"chip "+c,text:lab}))));
+      const num = el("span",{class:"num",text: String(idx+1).padStart(2,"0")});
+      const t = el("span",{class:"t",text:X.title}, el("span",{class:"s",text:X.sub}));
+      if (isReady(X.n)) {
+        const [c, lab] = statusOf(X.n);
+        ul.append(el("li",{}, el("a",{href:"#l"+X.n}, num, t, el("span",{class:"chip "+c,text:lab}))));
+      } else {
+        ul.append(el("li",{}, el("div",{class:"soon","aria-disabled":"true"}, num, t, el("span",{class:"chip",text:"준비 중"}))));
+      }
     });
     v.append(ul);
   });
-  v.append(el("div",{class:"actions"}, el("a",{class:"btn ghost",href:"#notes",text:`질문 노트 ${state.questions.length}개`}), el("a",{class:"btn ghost",href:"#settings",text: connected() ? "구글 시트 연결됨" : "구글 시트 연결하기"})));
-  v.append(el("p",{class:"muted source",text:"심화 과정 1~6강은 진강훈, 「후니의 쉽게 쓴 시스코 네트워킹」(사이버출판사, 2007)을 읽고 개인 공부용으로 요약·재구성한 것입니다. 책의 문장을 옮기지 않았고, 지금과 달라진 내용은 따로 표시했습니다."}));
+
+  v.append(el("div",{class:"actions"},
+    el("a",{class:"btn ghost",href:"#notes",text:`질문 노트 ${state.questions.length}개`}),
+    el("a",{class:"btn ghost",href:"#settings",text: connected() ? "구글 시트 연결됨" : "구글 시트 연결하기"})));
+  if (G.key === "infra") v.append(el("p",{class:"muted source",text:"심화 과정 1~6강은 진강훈, 「후니의 쉽게 쓴 시스코 네트워킹」(사이버출판사, 2007)을 읽고 개인 공부용으로 요약·재구성한 것입니다. 책의 문장을 옮기지 않았고, 지금과 달라진 내용은 따로 표시했습니다."}));
+  else v.append(el("p",{class:"muted source",text:"IoT 과정의 물류센터와 장비 구성은 공부용으로 만든 가상의 예시입니다. 특정 회사나 현장의 실제 구성이 아닙니다."}));
 }
+
 function verdictClass(v){ return v==="정답"?"ok":(v==="절반"?"half":(v?"bad":"")); }
 
 function renderLesson(n){
   current = {view:"lesson", n};
-  const L = LESSONS[n-1];
+  const L = lessonOf(n), T = trackOf(n), nb = neighbors(n);
+  lsSet("group", groupOf(n).key);
   const v = $("#view"); v.replaceChildren();
   v.append(el("a",{class:"back",href:"#home",text:"← 커리큘럼"}));
-  v.append(el("div",{class:"eyebrow",text: n <= BASIC_COUNT ? `기본 과정 · ${n}강 / ${BASIC_COUNT}` : `심화: 네트워크 · ${n-BASIC_COUNT}강 / ${LESSONS.length-BASIC_COUNT}`}));
+  v.append(el("div",{class:"eyebrow",text:`${T.title} · ${n-T.from+1}강 / ${T.to-T.from+1}`}));
   v.append(el("h1",{text:L.title}));
   const body = el("article",{id:"lessonBody"});
   body.append(document.getElementById("t"+n).content.cloneNode(true));
@@ -1031,14 +1213,14 @@ function renderLesson(n){
     el("div",{id:"lessonQs"})));
 
   const pager = el("nav",{class:"pager"});
-  pager.append(n>1 ? el("a",{class:"btn ghost",href:"#l"+(n-1),text:`← ${label(n-1)}`}) : el("span"));
-  pager.append(n<LESSONS.length ? el("a",{class:"btn ghost",href:"#l"+(n+1),text:`${label(n+1)} →`}) : el("a",{class:"btn ghost",href:"#notes",text:"질문 노트 →"}));
+  pager.append(nb.prev ? el("a",{class:"btn ghost",href:"#l"+nb.prev,text:`← ${label(nb.prev)}`}) : el("span"));
+  pager.append(nb.next ? el("a",{class:"btn ghost",href:"#l"+nb.next,text:`${label(nb.next)} →`}) : el("a",{class:"btn ghost",href:"#notes",text:"질문 노트 →"}));
   v.append(pager);
   refreshLesson();
 }
 
 function refreshLesson(){
-  const n = current.n, L = LESSONS[n-1], s = lessonState(n);
+  const n = current.n, L = lessonOf(n), s = lessonState(n), next = neighbors(n).next;
   L.quiz.forEach((q,i) => {
     const box = $(`#res-${n}-${i}`); if (!box) return;
     const r = s.answers[i];
@@ -1051,7 +1233,7 @@ function refreshLesson(){
     }
   });
   const doneBtn = $("#doneBtn");
-  if (doneBtn) doneBtn.textContent = s.done ? (n<LESSONS.length ? `다음 강 · ${label(n+1)}` : "커리큘럼으로") : (n<LESSONS.length ? `이 강 마치기 · 다음 ${label(n+1)}` : "마지막 강 마치기");
+  if (doneBtn) doneBtn.textContent = s.done ? (next ? `다음 강 · ${label(next)}` : "커리큘럼으로") : (next ? `이 강 마치기 · 다음 ${label(next)}` : "이 강 마치기");
   const box = $("#lessonQs");
   if (box) {
     box.replaceChildren();
@@ -1114,7 +1296,7 @@ function renderSettings(){
 function slot(n){ return state.progress.lessons[String(n)] ||= {done:false, answers:[]}; }
 
 function submit(n){
-  const L = LESSONS[n-1], msg = $("#gradeMsg");
+  const L = lessonOf(n), msg = $("#gradeMsg");
   const answers = L.quiz.map((_,i) => ($(`#ans-${n}-${i}`).value || "").trim());
   if (answers.every(a => !a)) { msg.textContent = "답을 하나 이상 적어 주세요."; return; }
   const s = slot(n), sent = [];
@@ -1126,22 +1308,22 @@ function submit(n){
   });
   for (let i=0;i<L.quiz.length;i++) if (s.answers[i] === undefined) s.answers[i] = null;
   if (!sent.length) { msg.textContent = "바뀐 답이 없습니다."; return; }
-  if (state.progress.last < n) state.progress.last = n;
-  save("saveAnswers", {lesson:n, answers:sent, last:state.progress.last});
+  if (lastOf(groupOf(n).key) < n) setLast(n);
+  save("saveAnswers", {lesson:n, answers:sent, last:lastOf(groupOf(n).key)});
   msg.textContent = connected()
-    ? `${sent.length}문항을 제출했습니다. Claude Code에서 "인프라 공부 채점해 줘"라고 하면 결과가 여기에 붙습니다.`
+    ? `${sent.length}문항을 제출했습니다. Claude Code에서 "공부 채점해 줘"라고 하면 결과가 여기에 붙습니다.`
     : `${sent.length}문항을 이 기기에 저장했습니다. 채점을 받으려면 구글 시트를 연결해 주세요.`;
 }
 
 function finish(n){
-  const s = slot(n);
+  const s = slot(n), next = neighbors(n).next;
   if (!s.done) {
     s.done = true;
-    if (state.progress.last <= n) state.progress.last = Math.min(n+1, LESSONS.length);
-    save("setDone", {lesson:n, done:true, last:state.progress.last});
+    if (lastOf(groupOf(n).key) <= n) setLast(next || n);
+    save("setDone", {lesson:n, done:true, last:lastOf(groupOf(n).key)});
     toast(`${label(n)} 완료`);
   }
-  location.hash = n<LESSONS.length ? "#l"+(n+1) : "#home";
+  location.hash = next ? "#l"+next : "#home";
 }
 
 function ask(n){
