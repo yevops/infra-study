@@ -1,6 +1,7 @@
 /**
  * 인프라 첫걸음 - 구글 시트 저장소
  * 시트 탭: meta(진행 위치), lessons(강 완료), answers(퀴즈 답과 채점), questions(질문과 답)
+ * 강 번호: 인프라 1~99, IoT 101부터. 진행 위치는 meta의 last(인프라)와 lastIot(IoT)에 따로 둔다.
  * 모든 요청은 POST(text/plain JSON)이고, 스크립트 속성 TOKEN과 같은 token이 있어야 처리한다.
  */
 const SHEETS = {
@@ -62,10 +63,14 @@ function doPost(e) {
 /* ---------- 읽기 ---------- */
 function readState() {
   const meta = rows("meta");
-  const lastRow = meta.filter(function (r) { return r.key === "last"; })[0];
+  const metaValue = function (key, fallback) {
+    const r = meta.filter(function (x) { return x.key === key; })[0];
+    return r ? Number(r.value) || fallback : fallback;
+  };
   return {
     ok: true,
-    last: lastRow ? Number(lastRow.value) || 1 : 1,
+    last: metaValue("last", 1),
+    lastIot: metaValue("lastIot", 101),
     lessons: rows("lessons").map(function (r) { return { lesson: Number(r.lesson), done: r.done === true || String(r.done).toUpperCase() === "TRUE" }; }),
     answers: rows("answers").map(function (r) {
       return { lesson: Number(r.lesson), q: Number(r.q), answer: String(r.answer), verdict: String(r.verdict), feedback: String(r.feedback), answeredAt: iso(r.answeredAt), gradedAt: iso(r.gradedAt) };
@@ -126,6 +131,7 @@ function answerQuestion(b) {
 function importState(b) {
   ["lessons", "answers", "questions"].forEach(clearRows);
   setMeta("last", Number(b.last) || 1);
+  if (b.lastIot) setMeta("lastIot", Number(b.lastIot) || 101);
   (b.lessons || []).forEach(function (x) { appendRow("lessons", [Number(x.lesson), !!x.done, new Date()]); });
   (b.answers || []).forEach(function (x) {
     appendRow("answers", [Number(x.lesson), Number(x.q), String(x.answer || ""), String(x.verdict || ""), String(x.feedback || ""), date(x.answeredAt), x.verdict ? date(x.gradedAt) : ""]);
@@ -175,7 +181,7 @@ function setMeta(key, value) {
 }
 function bumpLast(last) {
   const n = Number(last);
-  if (n >= 1) setMeta("last", n);
+  if (n >= 1) setMeta(n > 100 ? "lastIot" : "last", n);
 }
 function iso(v) {
   return v instanceof Date ? v.toISOString() : String(v || "");
