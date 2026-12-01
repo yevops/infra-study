@@ -3,6 +3,7 @@
  * 시트 탭: meta(진행 위치), lessons(강 완료), answers(퀴즈 답과 채점), questions(질문과 답)
  * 강 번호: 인프라 1~99, IoT 101부터. 진행 위치는 meta의 last(인프라)와 lastIot(IoT)에 따로 둔다.
  * 모든 요청은 POST(text/plain JSON)이고, 스크립트 속성 TOKEN과 같은 token이 있어야 처리한다.
+ * 푸시 알림 구독은 meta의 push에 JSON 배열로 둔다(기기당 하나, 최근 5개). 알림은 이 스크립트가 아니라 push/send.mjs가 보낸다.
  */
 const SHEETS = {
   meta: ["key", "value"],
@@ -51,6 +52,9 @@ function doPost(e) {
       case "grade": grade(body); return out({ ok: true });
       case "answerQuestion": answerQuestion(body); return out({ ok: true });
       case "import": importState(body); return out(readState());
+      case "savePush": savePush(body); return out({ ok: true });
+      case "removePush": removePush(body); return out({ ok: true });
+      case "pushTargets": return out(Object.assign(readState(), { push: pushSubs() }));
       default: return out({ ok: false, error: "unknown_action" });
     }
   } catch (err) {
@@ -139,6 +143,23 @@ function importState(b) {
   (b.questions || []).forEach(function (x) {
     appendRow("questions", [String(x.id || Utilities.getUuid().slice(0, 8)), Number(x.lesson) || 0, String(x.question || ""), String(x.answer || ""), date(x.askedAt), x.answer ? date(x.answeredAt || x.askedAt) : ""]);
   });
+}
+
+/* ---------- 푸시 알림 구독 ---------- */
+function pushSubs() {
+  const found = find("meta", function (r) { return r.key === "push"; });
+  if (!found) return [];
+  try { return JSON.parse(String(found.row.value)) || []; } catch (err) { return []; }
+}
+function savePush(b) {
+  const s = b.subscription;
+  if (!s || !s.endpoint || !s.keys) return;
+  const all = pushSubs().filter(function (x) { return x.endpoint !== s.endpoint; });
+  all.push({ endpoint: String(s.endpoint), keys: { p256dh: String(s.keys.p256dh), auth: String(s.keys.auth) }, savedAt: new Date().toISOString() });
+  setMeta("push", JSON.stringify(all.slice(-5)));
+}
+function removePush(b) {
+  setMeta("push", JSON.stringify(pushSubs().filter(function (x) { return x.endpoint !== String(b.endpoint); })));
 }
 
 /* ---------- 도우미 ---------- */

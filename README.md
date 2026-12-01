@@ -19,6 +19,9 @@ IoT 과정은 차례로 쓰는 중이라 아직 쓰지 않은 강은 "준비 중
 | `index.html` | 앱 전체 (CSS·JS 포함, 빌드 도구 없음) |
 | `manifest.webmanifest`, `icons/` | 홈 화면 추가용 설정과 아이콘 |
 | `apps-script/Code.gs` | 구글 시트와 앱 사이를 잇는 Apps Script |
+| `sw.js` | 푸시 알림을 받아 띄우는 서비스 워커 (페이지는 캐시하지 않음) |
+| `push/send.mjs`, `push/lessons.json` | 알림 보내기 스크립트와 알림 문구에 쓰는 강 이름 |
+| `.github/workflows/remind.yml` | 매일 21:00(KST) 공부 리마인더를 보내는 예약 실행 |
 
 ## 구글 시트 연결
 
@@ -29,6 +32,16 @@ IoT 과정은 차례로 쓰는 중이라 아직 쓰지 않은 강은 "준비 중
 5. 앱 첫 화면의 **구글 시트 연결하기**에서 웹 앱 주소와 토큰을 넣습니다. 기기마다 한 번씩 합니다.
 
 웹 앱은 누구나 호출할 수 있지만, 토큰이 맞지 않으면 아무것도 읽거나 쓰지 않습니다. 토큰은 코드나 저장소에 넣지 않습니다.
+
+## 푸시 알림
+
+채점이 끝났을 때와 매일 저녁 21:00(KST)에 이어서 할 강을 알림으로 보냅니다. 아이폰은 iOS 16.4 이상에서 **홈 화면에 추가한 앱**으로 열어야 받을 수 있습니다.
+
+1. 앱의 **구글 시트 연결** 화면 아래 **알림 켜기**를 누르고 허용합니다. 기기 구독 정보가 시트 `meta` 탭의 `push`에 저장됩니다.
+2. 알림은 Web Push(VAPID)로 보냅니다. 서명 키 쌍은 `npx web-push generate-vapid-keys`로 만들고, 공개 키만 앱에 넣습니다.
+3. 리마인더용으로 저장소 **Settings → Secrets and variables → Actions**에 `API_URL`, `API_TOKEN`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`를 넣습니다.
+
+GitHub 예약 실행은 몇~수십 분 늦을 수 있고, 저장소에 60일 동안 활동이 없으면 멈춥니다.
 
 ## 출처
 
