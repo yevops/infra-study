@@ -123,6 +123,16 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;padding-bottom:env(safe-area-inset-bottom,0px);word-break:keep-all;overflow-wrap:break-word}
 th:first-child,td:first-child{white-space:nowrap}
 @media (max-width:480px){th,td{padding:8px 6px}}
+@media (max-width:520px){
+.tbl table,.tbl tbody,.tbl tr,.tbl td{display:block;width:auto}
+.tbl tr.th{display:none}
+.tbl tr{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px;background:var(--surface)}
+.tbl td,.tbl td:first-child{border:0;padding:3px 0;white-space:normal}
+.tbl td::before{content:attr(data-label);display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.tbl td:first-child{font-weight:700}
+.tbl td:first-child::before{display:none}
+.tbl td code{word-break:break-all}
+}
 img{max-width:100%}
 [hidden]{display:none!important}
 .form{display:flex;flex-direction:column;gap:8px;margin-top:16px}
@@ -154,12 +164,7 @@ input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <li><b>dev·prod 서버</b>는 24시간 여는 식당 주방입니다. 누구나 주소를 알고 찾아와 주문할 수 있습니다.</li>
 </ul>
 <h2>손님이 식당을 찾아오는 데 필요한 것</h2>
-<div class="tbl"><table>
-<tr><th>용어</th><th>비유</th><th>설명</th></tr>
-<tr><td>IP 주소</td><td>건물의 실제 주소</td><td>숫자라 외우기 어렵습니다</td></tr>
-<tr><td>도메인</td><td>간판 이름</td><td><code>www.example.com</code> 같은 이름. DNS가 이 이름을 IP로 바꿔 줍니다</td></tr>
-<tr><td>포트</td><td>건물 안 창구 번호</td><td>한 컴퓨터의 여러 프로그램을 번호로 구분합니다. order-service는 8082번 창구</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>용어</th><th>비유</th><th>설명</th></tr><tr><td data-label="용어">IP 주소</td><td data-label="비유">건물의 실제 주소</td><td data-label="설명">숫자라 외우기 어렵습니다</td></tr><tr><td data-label="용어">도메인</td><td data-label="비유">간판 이름</td><td data-label="설명"><code>www.example.com</code> 같은 이름. DNS가 이 이름을 IP로 바꿔 줍니다</td></tr><tr><td data-label="용어">포트</td><td data-label="비유">건물 안 창구 번호</td><td data-label="설명">한 컴퓨터의 여러 프로그램을 번호로 구분합니다. order-service는 8082번 창구</td></tr></table></div>
 <p><b>DNS는 휴대폰 연락처입니다.</b> "엄마"를 누르면 휴대폰이 실제 전화번호로 바꿔서 겁니다. 사람은 이름을 기억하고, 컴퓨터는 번호로 연결합니다.</p>
 <p><b>노트북은 잠긴 아파트 단지 안쪽 부엌입니다.</b> 회사 공유기 안쪽에 있어서, 단지 밖에서는 주소를 알아도 들어올 수 없습니다. 방화벽이라는 경비원도 모르는 손님을 막습니다. dev 서버는 반대로 손님이 들어오도록 문을 일부러 열어 둔 식당입니다.</p>
 <h2>왜 쿠버네티스까지 이어지나</h2>
@@ -171,14 +176,7 @@ input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <p><b>클라우드는 컴퓨터 임대업입니다.</b> 예전에는 서버를 사서 전산실에 두고, 고장 나면 직접 고치고, 늘리려면 몇 주가 걸렸습니다. 클라우드는 거대한 회사가 사 둔 컴퓨터를 몇 분 만에 빌려 쓰고, 쓴 만큼 내고, 필요 없으면 반납합니다. 공유 주방을 시간 단위로 빌리는 것과 같습니다.</p>
 <p><b>AWS와 NCP는 같은 장사를 하는 다른 회사입니다.</b> AWS는 아마존, NCP는 네이버 클라우드 플랫폼입니다. 상품 이름만 다르고 개념은 거의 같습니다. 국내 회사 중에는 NCP를 쓰는 곳도 많습니다.</p>
 <h2>꼭 알아야 할 상품 다섯 가지</h2>
-<div class="tbl"><table>
-<tr><th>개념</th><th>비유</th><th>AWS</th><th>NCP</th></tr>
-<tr><td>서버</td><td>빌린 컴퓨터 한 대</td><td>EC2</td><td>Server</td></tr>
-<tr><td>사설 네트워크</td><td>우리 회사 전용 울타리 단지</td><td>VPC</td><td>VPC</td></tr>
-<tr><td>파일 저장소</td><td>무한히 커지는 창고</td><td>S3</td><td>Object Storage</td></tr>
-<tr><td>관리형 DB</td><td>관리인이 딸린 DB 서버</td><td>RDS</td><td>Cloud DB</td></tr>
-<tr><td>관리형 쿠버네티스</td><td>4강의 관리인 서비스</td><td>EKS</td><td>NKS</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>개념</th><th>비유</th><th>AWS</th><th>NCP</th></tr><tr><td data-label="개념">서버</td><td data-label="비유">빌린 컴퓨터 한 대</td><td data-label="AWS">EC2</td><td data-label="NCP">Server</td></tr><tr><td data-label="개념">사설 네트워크</td><td data-label="비유">우리 회사 전용 울타리 단지</td><td data-label="AWS">VPC</td><td data-label="NCP">VPC</td></tr><tr><td data-label="개념">파일 저장소</td><td data-label="비유">무한히 커지는 창고</td><td data-label="AWS">S3</td><td data-label="NCP">Object Storage</td></tr><tr><td data-label="개념">관리형 DB</td><td data-label="비유">관리인이 딸린 DB 서버</td><td data-label="AWS">RDS</td><td data-label="NCP">Cloud DB</td></tr><tr><td data-label="개념">관리형 쿠버네티스</td><td data-label="비유">4강의 관리인 서비스</td><td data-label="AWS">EKS</td><td data-label="NCP">NKS</td></tr></table></div>
 <ul>
 <li><b>VPC</b>는 여러 고객이 함께 쓰는 클라우드 안에, 우리 서버끼리만 통하는 울타리를 치는 것입니다.</li>
 <li><b>보안 그룹·ACG</b>는 울타리 안에서 서버마다 다는 현관 도어락입니다. "이 주소에서 오는 이 포트만 받는다"를 정합니다. AWS는 보안 그룹, NCP는 ACG라고 부릅니다.</li>
@@ -193,13 +191,7 @@ input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <p><b>문제부터 보겠습니다.</b> 개발자가 가장 많이 하는 말이 "제 컴퓨터에서는 되는데요"입니다. 노트북은 Java 21인데 서버는 Java 17일 수 있고, 설정 위치나 운영체제도 다를 수 있습니다.</p>
 <p><b>컨테이너는 앱과 환경을 통째로 담은 도시락입니다.</b> 밥, 반찬, 수저가 한 통에 있어서 어디서 열어도 똑같습니다. 컨테이너 안에는 order-service jar, Java 21, 필요한 설정이 함께 들어 있습니다.</p>
 <h2>Docker 용어 네 가지</h2>
-<div class="tbl"><table>
-<tr><th>용어</th><th>비유</th><th>설명</th></tr>
-<tr><td>Dockerfile</td><td>조리법</td><td>이미지를 어떻게 만들지 적은 파일</td></tr>
-<tr><td>이미지</td><td>포장된 냉동 도시락</td><td>조리법대로 만든 결과물. 바뀌지 않는다</td></tr>
-<tr><td>컨테이너</td><td>데워서 먹고 있는 도시락</td><td>이미지를 실제로 실행한 것</td></tr>
-<tr><td>레지스트리</td><td>냉동 창고</td><td>이미지를 올려 두고 서버가 꺼내 가는 곳</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>용어</th><th>비유</th><th>설명</th></tr><tr><td data-label="용어">Dockerfile</td><td data-label="비유">조리법</td><td data-label="설명">이미지를 어떻게 만들지 적은 파일</td></tr><tr><td data-label="용어">이미지</td><td data-label="비유">포장된 냉동 도시락</td><td data-label="설명">조리법대로 만든 결과물. 바뀌지 않는다</td></tr><tr><td data-label="용어">컨테이너</td><td data-label="비유">데워서 먹고 있는 도시락</td><td data-label="설명">이미지를 실제로 실행한 것</td></tr><tr><td data-label="용어">레지스트리</td><td data-label="비유">냉동 창고</td><td data-label="설명">이미지를 올려 두고 서버가 꺼내 가는 곳</td></tr></table></div>
 <p>이미지 하나로 컨테이너를 여러 개 띄울 수 있습니다.</p>
 <pre><code>FROM eclipse-temurin:21-jre
 COPY build/libs/app.jar /app.jar
@@ -221,12 +213,7 @@ ENTRYPOINT ["java", "-jar", "/app.jar"]</code></pre>
 <li>배포 중에도 서비스가 멈추면 안 됩니다.</li>
 </ul>
 <h2>쿠버네티스는 식당 체인 총지배인</h2>
-<div class="tbl"><table>
-<tr><th>용어</th><th>비유</th><th>설명</th></tr>
-<tr><td>클러스터</td><td>식당 체인 전체</td><td>서버 여러 대를 하나로 묶은 것</td></tr>
-<tr><td>노드</td><td>지점 주방 하나</td><td>컨테이너가 실제로 도는 서버 한 대</td></tr>
-<tr><td>컨트롤 플레인</td><td>본사 관리 사무실</td><td>어디에 띄울지 정하고 감시하는 두뇌</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>용어</th><th>비유</th><th>설명</th></tr><tr><td data-label="용어">클러스터</td><td data-label="비유">식당 체인 전체</td><td data-label="설명">서버 여러 대를 하나로 묶은 것</td></tr><tr><td data-label="용어">노드</td><td data-label="비유">지점 주방 하나</td><td data-label="설명">컨테이너가 실제로 도는 서버 한 대</td></tr><tr><td data-label="용어">컨트롤 플레인</td><td data-label="비유">본사 관리 사무실</td><td data-label="설명">어디에 띄울지 정하고 감시하는 두뇌</td></tr></table></div>
 <h2>가장 중요한 생각: 원하는 상태</h2>
 <p>"order-service를 이 이미지로 항상 2개 띄워 둬"라고 <b>적어서 맡깁니다.</b> 어떻게 할지는 적지 않습니다. 쿠버네티스가 실제 상태와 쉬지 않고 비교해서 맞춥니다. 에어컨 희망 온도를 24도로 맞춰 두면 알아서 계속 조절하는 것과 같습니다.</p>
 <ul>
@@ -236,14 +223,7 @@ ENTRYPOINT ["java", "-jar", "/app.jar"]</code></pre>
 </ul>
 <h3>롤링 업데이트는 무엇을 하나씩 바꾸나</h3>
 <p>서비스 하나 안에서 <b>Pod를 하나씩</b> 바꿉니다. order-service를 배포해도 user-service는 건드리지 않습니다.</p>
-<div class="tbl"><table>
-<tr><th>순서</th><th>옛 버전</th><th>새 버전</th><th>손님을 받는 Pod</th></tr>
-<tr><td>시작</td><td>2</td><td>0</td><td>옛 2</td></tr>
-<tr><td>새 Pod 하나 띄움</td><td>2</td><td>1 (준비 중)</td><td>옛 2</td></tr>
-<tr><td>준비 완료, 옛 하나 내림</td><td>1</td><td>1</td><td>옛 1 + 새 1</td></tr>
-<tr><td>새 Pod 하나 더</td><td>1</td><td>2 (하나 준비 중)</td><td>옛 1 + 새 1</td></tr>
-<tr><td>마지막 옛 Pod 내림</td><td>0</td><td>2</td><td>새 2</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>순서</th><th>옛 버전</th><th>새 버전</th><th>손님을 받는 Pod</th></tr><tr><td data-label="순서">시작</td><td data-label="옛 버전">2</td><td data-label="새 버전">0</td><td data-label="손님을 받는 Pod">옛 2</td></tr><tr><td data-label="순서">새 Pod 하나 띄움</td><td data-label="옛 버전">2</td><td data-label="새 버전">1 (준비 중)</td><td data-label="손님을 받는 Pod">옛 2</td></tr><tr><td data-label="순서">준비 완료, 옛 하나 내림</td><td data-label="옛 버전">1</td><td data-label="새 버전">1</td><td data-label="손님을 받는 Pod">옛 1 + 새 1</td></tr><tr><td data-label="순서">새 Pod 하나 더</td><td data-label="옛 버전">1</td><td data-label="새 버전">2 (하나 준비 중)</td><td data-label="손님을 받는 Pod">옛 1 + 새 1</td></tr><tr><td data-label="순서">마지막 옛 Pod 내림</td><td data-label="옛 버전">0</td><td data-label="새 버전">2</td><td data-label="손님을 받는 Pod">새 2</td></tr></table></div>
 <p>중간에 옛 버전과 새 버전이 함께 손님을 받는 구간이 있습니다. 그래서 API 응답 필드를 갑자기 지우거나 이름을 바꾸면 이 구간에 문제가 생길 수 있습니다.</p>
 <p>본사 관리 사무실은 운영이 어려워서 NCP의 NKS나 AWS의 EKS가 대신 운영해 줍니다. 2강의 관리형 서비스입니다.</p>
 </template>
@@ -290,16 +270,7 @@ kubectl config current-context
 <span class="c"># 등록된 context 목록에서 dev 것만 골라 변수에 담기</span>
 DEV=$(kubectl config get-contexts -o name | grep shop-dev)</code></pre>
 <h2>보기만 하는 명령</h2>
-<div class="tbl"><table>
-<tr><th>무엇을 보나</th><th>명령</th></tr>
-<tr><td>Pod 목록과 상태</td><td><code>kubectl --context "$DEV" -n shop-dev get pods</code></td></tr>
-<tr><td>Deployment 목록</td><td><code>kubectl --context "$DEV" -n shop-dev get deploy</code></td></tr>
-<tr><td>Service 목록</td><td><code>kubectl --context "$DEV" -n shop-dev get svc</code></td></tr>
-<tr><td>Ingress 목록</td><td><code>kubectl --context "$DEV" -n shop-dev get ingress</code></td></tr>
-<tr><td>Pod 하나 자세히</td><td><code>kubectl --context "$DEV" -n shop-dev describe pod &lt;파드이름&gt;</code></td></tr>
-<tr><td>앱 로그 마지막 100줄</td><td><code>kubectl --context "$DEV" -n shop-dev logs &lt;파드이름&gt; --tail=100</code></td></tr>
-<tr><td>죽기 직전 로그</td><td><code>kubectl --context "$DEV" -n shop-dev logs &lt;파드이름&gt; --previous</code></td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>무엇을 보나</th><th>명령</th></tr><tr><td data-label="무엇을 보나">Pod 목록과 상태</td><td data-label="명령"><code>kubectl --context "$DEV" -n shop-dev get pods</code></td></tr><tr><td data-label="무엇을 보나">Deployment 목록</td><td data-label="명령"><code>kubectl --context "$DEV" -n shop-dev get deploy</code></td></tr><tr><td data-label="무엇을 보나">Service 목록</td><td data-label="명령"><code>kubectl --context "$DEV" -n shop-dev get svc</code></td></tr><tr><td data-label="무엇을 보나">Ingress 목록</td><td data-label="명령"><code>kubectl --context "$DEV" -n shop-dev get ingress</code></td></tr><tr><td data-label="무엇을 보나">Pod 하나 자세히</td><td data-label="명령"><code>kubectl --context "$DEV" -n shop-dev describe pod &lt;파드이름&gt;</code></td></tr><tr><td data-label="무엇을 보나">앱 로그 마지막 100줄</td><td data-label="명령"><code>kubectl --context "$DEV" -n shop-dev logs &lt;파드이름&gt; --tail=100</code></td></tr><tr><td data-label="무엇을 보나">죽기 직전 로그</td><td data-label="명령"><code>kubectl --context "$DEV" -n shop-dev logs &lt;파드이름&gt; --previous</code></td></tr></table></div>
 <p><code>-n shop-dev</code>는 5강의 "층"을 고르는 옵션입니다.</p>
 <h2>get pods 결과 읽기</h2>
 <p>아래는 설명을 위한 예시 화면입니다.</p>
@@ -347,12 +318,7 @@ curl http://localhost:18082/v3/api-docs</code></pre>
 </ol>
 <div class="callout warn"><b>Actions 초록불 뒤에도 몇 분이 남아 있습니다</b>3번까지가 Actions, 4~6번은 그 뒤에 일어납니다. 그래서 반영 확인은 Actions 결과가 아니라 떠 있는 이미지 태그와 Pod 교체로 합니다.</div>
 <h2>dev와 prod는 다르게 움직입니다</h2>
-<div class="tbl"><table>
-<tr><th></th><th>dev</th><th>prod</th></tr>
-<tr><td>sync 방식</td><td>자동. 정답지가 바뀌면 알아서 맞춘다</td><td>수동. 사람이 ArgoCD 화면에서 Sync를 누른다</td></tr>
-<tr><td>selfHeal</td><td>켜져 있다</td><td>수동 sync 앱은 자동으로 되돌리지 않는다</td></tr>
-<tr><td>전파 앞당기기</td><td>refresh 신호를 보내 확인을 앞당길 수 있다</td><td>하지 않는다</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th></th><th>dev</th><th>prod</th></tr><tr><td data-label="">sync 방식</td><td data-label="dev">자동. 정답지가 바뀌면 알아서 맞춘다</td><td data-label="prod">수동. 사람이 ArgoCD 화면에서 Sync를 누른다</td></tr><tr><td data-label="">selfHeal</td><td data-label="dev">켜져 있다</td><td data-label="prod">수동 sync 앱은 자동으로 되돌리지 않는다</td></tr><tr><td data-label="">전파 앞당기기</td><td data-label="dev">refresh 신호를 보내 확인을 앞당길 수 있다</td><td data-label="prod">하지 않는다</td></tr></table></div>
 <p><b>selfHeal은 "누가 손으로 바꾸면 정답지대로 되돌리기"입니다.</b> 누군가 dev에서 <code>kubectl edit</code>으로 Pod 수를 1개로 줄여도, ArgoCD가 git에 적힌 2개로 곧 되돌립니다. 그래서 바꾸고 싶으면 클러스터가 아니라 git을 고칩니다.</p>
 <h2>ArgoCD 화면의 두 가지 상태</h2>
 <ul>
@@ -365,25 +331,9 @@ curl http://localhost:18082/v3/api-docs</code></pre>
 <!-- ───────── 8강 ───────── -->
 <template id="t8">
 <p>지금까지 배운 것을 한 줄로 이으면 이렇습니다. 내가 develop에 push한 커밋 하나가 dev 파드로 뜨기까지를 따라가며, 단계마다 <b>어디서 확인하는지</b>를 붙여 보겠습니다.</p>
-<div class="tbl"><table>
-<tr><th>단계</th><th>무슨 일이 일어나나</th><th>어디서 확인하나</th></tr>
-<tr><td>push</td><td>내 커밋이 develop에 올라간다</td><td><code>git log -1 --format=%h</code>로 내 SHA를 적어 둔다</td></tr>
-<tr><td>빌드</td><td>Actions가 jar와 이미지를 만든다</td><td>GitHub Actions 탭이 초록불인지</td></tr>
-<tr><td>정답지 갱신</td><td>deploy-manifests dev 주문서에 새 태그가 커밋된다</td><td>deploy-manifests 최근 커밋에 내 SHA가 보이는지</td></tr>
-<tr><td>sync</td><td>ArgoCD가 Deployment 이미지를 바꾼다</td><td>ArgoCD 화면, 또는 6강의 jsonpath 명령</td></tr>
-<tr><td>교체</td><td>새 Pod가 뜨고 옛 Pod가 내려간다</td><td><code>get pods</code>에서 AGE가 짧은 Pod가 모두 READY인지</td></tr>
-<tr><td>기동</td><td>Spring Boot가 다 뜬다</td><td><code>logs</code>에 <code>Started …Application</code>이 찍혔는지</td></tr>
-<tr><td>스모크</td><td>실제 요청이 잘 되는지</td><td>배포 전에 받아 둔 응답과 같은 요청을 보내 비교</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>단계</th><th>무슨 일이 일어나나</th><th>어디서 확인하나</th></tr><tr><td data-label="단계">push</td><td data-label="무슨 일이 일어나나">내 커밋이 develop에 올라간다</td><td data-label="어디서 확인하나"><code>git log -1 --format=%h</code>로 내 SHA를 적어 둔다</td></tr><tr><td data-label="단계">빌드</td><td data-label="무슨 일이 일어나나">Actions가 jar와 이미지를 만든다</td><td data-label="어디서 확인하나">GitHub Actions 탭이 초록불인지</td></tr><tr><td data-label="단계">정답지 갱신</td><td data-label="무슨 일이 일어나나">deploy-manifests dev 주문서에 새 태그가 커밋된다</td><td data-label="어디서 확인하나">deploy-manifests 최근 커밋에 내 SHA가 보이는지</td></tr><tr><td data-label="단계">sync</td><td data-label="무슨 일이 일어나나">ArgoCD가 Deployment 이미지를 바꾼다</td><td data-label="어디서 확인하나">ArgoCD 화면, 또는 6강의 jsonpath 명령</td></tr><tr><td data-label="단계">교체</td><td data-label="무슨 일이 일어나나">새 Pod가 뜨고 옛 Pod가 내려간다</td><td data-label="어디서 확인하나"><code>get pods</code>에서 AGE가 짧은 Pod가 모두 READY인지</td></tr><tr><td data-label="단계">기동</td><td data-label="무슨 일이 일어나나">Spring Boot가 다 뜬다</td><td data-label="어디서 확인하나"><code>logs</code>에 <code>Started …Application</code>이 찍혔는지</td></tr><tr><td data-label="단계">스모크</td><td data-label="무슨 일이 일어나나">실제 요청이 잘 되는지</td><td data-label="어디서 확인하나">배포 전에 받아 둔 응답과 같은 요청을 보내 비교</td></tr></table></div>
 <h2>어디서 막혔는지 알아보는 법</h2>
-<div class="tbl"><table>
-<tr><th>보이는 증상</th><th>뜻</th><th>먼저 볼 곳</th></tr>
-<tr><td>Actions가 빨간불</td><td>빌드나 이미지 만들기가 실패</td><td>Actions 로그</td></tr>
-<tr><td><code>ImagePullBackOff</code></td><td>냉동 창고에서 도시락을 못 꺼내 옴. 태그가 없거나 틀렸거나 권한 문제</td><td><code>describe pod</code> 아래쪽 Events</td></tr>
-<tr><td><code>CrashLoopBackOff</code></td><td>앱이 뜨자마자 죽는 것을 반복</td><td><code>logs --previous</code></td></tr>
-<tr><td><code>Pending</code></td><td>Pod를 띄울 자리가 없음</td><td><code>describe pod</code>의 Events</td></tr>
-<tr><td>다 Running인데 옛 태그</td><td>ArgoCD가 아직 정답지를 반영하지 않음</td><td>ArgoCD 화면의 sync 상태와 커밋</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>보이는 증상</th><th>뜻</th><th>먼저 볼 곳</th></tr><tr><td data-label="보이는 증상">Actions가 빨간불</td><td data-label="뜻">빌드나 이미지 만들기가 실패</td><td data-label="먼저 볼 곳">Actions 로그</td></tr><tr><td data-label="보이는 증상"><code>ImagePullBackOff</code></td><td data-label="뜻">냉동 창고에서 도시락을 못 꺼내 옴. 태그가 없거나 틀렸거나 권한 문제</td><td data-label="먼저 볼 곳"><code>describe pod</code> 아래쪽 Events</td></tr><tr><td data-label="보이는 증상"><code>CrashLoopBackOff</code></td><td data-label="뜻">앱이 뜨자마자 죽는 것을 반복</td><td data-label="먼저 볼 곳"><code>logs --previous</code></td></tr><tr><td data-label="보이는 증상"><code>Pending</code></td><td data-label="뜻">Pod를 띄울 자리가 없음</td><td data-label="먼저 볼 곳"><code>describe pod</code>의 Events</td></tr><tr><td data-label="보이는 증상">다 Running인데 옛 태그</td><td data-label="뜻">ArgoCD가 아직 정답지를 반영하지 않음</td><td data-label="먼저 볼 곳">ArgoCD 화면의 sync 상태와 커밋</td></tr></table></div>
 <div class="callout warn"><b>흔한 사고: 컴파일은 됐는데 파드가 계속 죽는다</b>CI가 테스트 없이 빌드만 하면, 스프링 빈 등록에 실패하는 코드도 그대로 통과해 dev 파드가 <code>CrashLoopBackOff</code>에 빠질 수 있습니다. 빌드 성공은 "도시락이 포장됐다"까지만 보장합니다. "데웠을 때 먹을 수 있다"는 기동 로그와 스모크로 확인합니다.</div>
 <h2>마무리 체크리스트</h2>
 <ol>
@@ -425,12 +375,7 @@ curl http://localhost:18082/v3/api-docs</code></pre>
 <p>내가 아는 건 상대의 IP인데, 실제로 건네려면 MAC이 필요합니다. 그래서 LAN 전체에 "192.168.0.10 가진 분, MAC 알려 주세요" 하고 외칩니다. 해당 장비만 자기 MAC을 알려 줍니다. 이것이 <b>ARP</b>입니다.</p>
 <p>목적지가 다른 네트워크에 있으면 직접 찾을 수 없으므로, 기본 게이트웨이인 라우터의 MAC으로 보냅니다. 라우터가 받아서 대신 전달합니다.</p>
 <h2>유니캐스트 · 브로드캐스트 · 멀티캐스트</h2>
-<div class="tbl"><table>
-<tr><th>방식</th><th>받는 쪽</th><th>책의 비유</th></tr>
-<tr><td>유니캐스트</td><td>한 대</td><td>받는 사람 주소를 적은 편지</td></tr>
-<tr><td>브로드캐스트</td><td>같은 네트워크의 모두</td><td>이장님 마이크 방송. 듣기 싫어도 다 듣는다</td></tr>
-<tr><td>멀티캐스트</td><td>가입한 그룹만</td><td>시세 정보를 가입자에게만 한 번에 보내기</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>방식</th><th>받는 쪽</th><th>책의 비유</th></tr><tr><td data-label="방식">유니캐스트</td><td data-label="받는 쪽">한 대</td><td data-label="책의 비유">받는 사람 주소를 적은 편지</td></tr><tr><td data-label="방식">브로드캐스트</td><td data-label="받는 쪽">같은 네트워크의 모두</td><td data-label="책의 비유">이장님 마이크 방송. 듣기 싫어도 다 듣는다</td></tr><tr><td data-label="방식">멀티캐스트</td><td data-label="받는 쪽">가입한 그룹만</td><td data-label="책의 비유">시세 정보를 가입자에게만 한 번에 보내기</td></tr></table></div>
 <p><b>브로드캐스트는 비쌉니다.</b> 유니캐스트는 랜카드가 "내 것 아님" 하고 바로 버리지만, 브로드캐스트는 모든 장비가 CPU까지 올려 확인해야 합니다. 그래서 브로드캐스트가 많으면 네트워크 전체가 느려집니다. ARP 질문이 대표적인 브로드캐스트이고, 라우터는 브로드캐스트를 다른 네트워크로 넘기지 않습니다.</p>
 <div class="callout"><b>백엔드와 이어지는 점</b>클라우드 VPC는 대부분 브로드캐스트와 멀티캐스트를 막아 둡니다. 그래서 "여러 서버에 한 번에 알리기"는 네트워크가 아니라 Kafka나 Redis Pub/Sub 같은 애플리케이션 쪽에서 합니다. 멀티캐스트의 발상이 메시지 큐의 구독으로 옮겨 간 것입니다.</div>
 </template>
@@ -449,26 +394,11 @@ curl http://localhost:18082/v3/api-docs</code></pre>
 </ul>
 <h2>택배로 보는 7계층</h2>
 <p>보내는 쪽은 위에서 아래로 내려가며 포장을 한 겹씩 씌우고, 받는 쪽은 아래에서 위로 한 겹씩 벗깁니다. 이것을 <b>캡슐화</b>라고 합니다.</p>
-<div class="tbl"><table>
-<tr><th>계층</th><th>택배 비유</th><th>예</th><th>장비</th></tr>
-<tr><td>7 응용</td><td>보낼 물건 자체</td><td>HTTP, DNS</td><td>L7 로드밸런서, Ingress</td></tr>
-<tr><td>6 표현</td><td>물건을 정해진 형식으로 포장</td><td>암호화, 인코딩</td><td></td></tr>
-<tr><td>5 세션</td><td>주고받는 대화 관리</td><td>연결 유지</td><td></td></tr>
-<tr><td>4 전송</td><td>상자에 "몇 번 창구" 적기, 분실 확인</td><td>TCP, UDP, 포트</td><td>L4 로드밸런서</td></tr>
-<tr><td>3 네트워크</td><td>송장에 주소 적고 경로 고르기</td><td>IP, 라우팅</td><td>라우터</td></tr>
-<tr><td>2 데이터링크</td><td>동네 안 집 찾아 건네기</td><td>이더넷, MAC</td><td>스위치</td></tr>
-<tr><td>1 물리</td><td>트럭과 도로</td><td>케이블, 전파</td><td>케이블, 허브</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>계층</th><th>택배 비유</th><th>예</th><th>장비</th></tr><tr><td data-label="계층">7 응용</td><td data-label="택배 비유">보낼 물건 자체</td><td data-label="예">HTTP, DNS</td><td data-label="장비">L7 로드밸런서, Ingress</td></tr><tr><td data-label="계층">6 표현</td><td data-label="택배 비유">물건을 정해진 형식으로 포장</td><td data-label="예">암호화, 인코딩</td><td data-label="장비"></td></tr><tr><td data-label="계층">5 세션</td><td data-label="택배 비유">주고받는 대화 관리</td><td data-label="예">연결 유지</td><td data-label="장비"></td></tr><tr><td data-label="계층">4 전송</td><td data-label="택배 비유">상자에 "몇 번 창구" 적기, 분실 확인</td><td data-label="예">TCP, UDP, 포트</td><td data-label="장비">L4 로드밸런서</td></tr><tr><td data-label="계층">3 네트워크</td><td data-label="택배 비유">송장에 주소 적고 경로 고르기</td><td data-label="예">IP, 라우팅</td><td data-label="장비">라우터</td></tr><tr><td data-label="계층">2 데이터링크</td><td data-label="택배 비유">동네 안 집 찾아 건네기</td><td data-label="예">이더넷, MAC</td><td data-label="장비">스위치</td></tr><tr><td data-label="계층">1 물리</td><td data-label="택배 비유">트럭과 도로</td><td data-label="예">케이블, 전파</td><td data-label="장비">케이블, 허브</td></tr></table></div>
 <p>포장지 한 겹마다 헤더라는 정보가 붙습니다. 그래서 회선 속도가 100Mbps여도 실제로 옮기는 데이터는 그보다 적습니다.</p>
 <h2>실제 인터넷은 4계층으로 본다</h2>
 <p>OSI는 교과서용 모델이고, 실제 인터넷은 더 단순한 TCP/IP 4계층으로 설명합니다.</p>
-<div class="tbl"><table>
-<tr><th>TCP/IP 4계층</th><th>OSI로는</th><th>예</th></tr>
-<tr><td>응용</td><td>5·6·7</td><td>HTTP, DNS, TLS</td></tr>
-<tr><td>전송</td><td>4</td><td>TCP, UDP</td></tr>
-<tr><td>인터넷</td><td>3</td><td>IP</td></tr>
-<tr><td>네트워크 접근</td><td>1·2</td><td>이더넷, 와이파이</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>TCP/IP 4계층</th><th>OSI로는</th><th>예</th></tr><tr><td data-label="TCP/IP 4계층">응용</td><td data-label="OSI로는">5·6·7</td><td data-label="예">HTTP, DNS, TLS</td></tr><tr><td data-label="TCP/IP 4계층">전송</td><td data-label="OSI로는">4</td><td data-label="예">TCP, UDP</td></tr><tr><td data-label="TCP/IP 4계층">인터넷</td><td data-label="OSI로는">3</td><td data-label="예">IP</td></tr><tr><td data-label="TCP/IP 4계층">네트워크 접근</td><td data-label="OSI로는">1·2</td><td data-label="예">이더넷, 와이파이</td></tr></table></div>
 <p>TLS가 OSI 몇 계층이냐는 교재마다 답이 다릅니다. 실제 구조와 딱 맞지 않는 모델이라 생기는 일이니, 외우기보다 "TCP 위, HTTP 아래"로 기억하면 됩니다.</p>
 <h2>쿠버네티스 부품을 계층으로 보면</h2>
 <ul>
@@ -492,14 +422,7 @@ curl -v http://10.0.1.5:8082/  <span class="c"># 7계층: HTTP 응답이 오나<
 <p>스위치는 <b>포트마다 충돌 도메인을 나눕니다.</b> 1번과 2번 포트가 대화하는 동안 3번과 4번도 동시에 대화할 수 있습니다. 8포트 스위치는 8차선 도로와 같습니다. 원조는 브리지였고, 스위치는 이것을 전용 칩으로 빠르게 만든 것입니다.</p>
 <p>그래도 모든 PC가 서버 한 대에 몰리면 그 서버 포트가 병목입니다. 차선이 아무리 많아도 목적지 주차장 입구가 하나면 막힙니다.</p>
 <h2>스위치가 하는 다섯 가지 일</h2>
-<div class="tbl"><table>
-<tr><th>기능</th><th>하는 일</th></tr>
-<tr><td>학습 (Learning)</td><td>들어온 프레임의 <b>출발지</b> MAC과 포트를 MAC 테이블에 적는다</td></tr>
-<tr><td>뿌리기 (Flooding)</td><td>목적지를 모르거나 브로드캐스트면, 들어온 포트만 빼고 전부 보낸다</td></tr>
-<tr><td>전달 (Forwarding)</td><td>목적지를 알면 그 포트로만 보낸다</td></tr>
-<tr><td>거르기 (Filtering)</td><td>출발지와 목적지가 같은 쪽에 있으면 넘기지 않는다</td></tr>
-<tr><td>잊기 (Aging)</td><td>한동안(보통 300초) 소식이 없으면 표에서 지운다</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>기능</th><th>하는 일</th></tr><tr><td data-label="기능">학습 (Learning)</td><td data-label="하는 일">들어온 프레임의 <b>출발지</b> MAC과 포트를 MAC 테이블에 적는다</td></tr><tr><td data-label="기능">뿌리기 (Flooding)</td><td data-label="하는 일">목적지를 모르거나 브로드캐스트면, 들어온 포트만 빼고 전부 보낸다</td></tr><tr><td data-label="기능">전달 (Forwarding)</td><td data-label="하는 일">목적지를 알면 그 포트로만 보낸다</td></tr><tr><td data-label="기능">거르기 (Filtering)</td><td data-label="하는 일">출발지와 목적지가 같은 쪽에 있으면 넘기지 않는다</td></tr><tr><td data-label="기능">잊기 (Aging)</td><td data-label="하는 일">한동안(보통 300초) 소식이 없으면 표에서 지운다</td></tr></table></div>
 <p>새로 온 집배원과 같습니다. 처음엔 누가 어디 사는지 몰라 동네 전체에 돌리고, 답장이 오는 걸 보며 "이 사람은 3번 골목"이라고 수첩에 적습니다. 다음부터는 3번 골목으로만 갑니다. 오래 소식 없는 사람은 이사 갔을지 모르니 지웁니다.</p>
 <div class="callout"><b>백엔드와 이어지는 점</b>도커의 <code>docker0</code>, 쿠버네티스 노드 안의 브리지는 이 스위치를 소프트웨어로 만든 것입니다. 컨테이너가 옮겨 간 직후 잠깐 통신이 안 되는 건, 수첩(MAC·ARP 기록)에 옛 위치가 남아 있어서일 때가 있습니다.</div>
 <h2>루프와 스패닝 트리</h2>
@@ -507,11 +430,7 @@ curl -v http://10.0.1.5:8082/  <span class="c"># 7계층: HTTP 응답이 오나<
 <p><b>스패닝 트리(STP)</b>는 길이 여러 개면 하나만 살리고 나머지는 비상용으로 잠가 둡니다. 쓰던 길이 끊기면 잠가 둔 길을 엽니다. "이중화하면 무조건 안전하다"가 틀릴 수 있다는 좋은 예입니다.</p>
 <div class="callout warn"><b>2007년 책과 지금</b>원조 STP는 복구에 수십 초가 걸렸습니다. 지금은 수 초 안에 복구하는 RSTP와, 여러 링크를 하나처럼 묶는 방식이 주류입니다. 클라우드 VPC는 이 계층을 사용자에게 보여 주지 않아 직접 다룰 일은 거의 없습니다.</div>
 <h2>충돌 도메인과 브로드캐스트 도메인</h2>
-<div class="tbl"><table>
-<tr><th></th><th>충돌 도메인</th><th>브로드캐스트 도메인</th></tr>
-<tr><td>뜻</td><td>서로 부딪칠 수 있는 범위</td><td>브로드캐스트가 닿는 범위</td></tr>
-<tr><td>누가 나누나</td><td>스위치 (포트마다)</td><td>라우터</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th></th><th>충돌 도메인</th><th>브로드캐스트 도메인</th></tr><tr><td data-label="">뜻</td><td data-label="충돌 도메인">서로 부딪칠 수 있는 범위</td><td data-label="브로드캐스트 도메인">브로드캐스트가 닿는 범위</td></tr><tr><td data-label="">누가 나누나</td><td data-label="충돌 도메인">스위치 (포트마다)</td><td data-label="브로드캐스트 도메인">라우터</td></tr></table></div>
 <p>스위치만으로 큰 망을 만들면 브로드캐스트가 망 전체에 퍼집니다. 책은 독일의 PC가 켜질 때 외친 소리가 내 PC까지 들리는 상황을 예로 듭니다. 그래서 망을 적당한 크기로 잘라 라우터로 잇습니다. 클라우드에서 VPC를 서브넷으로 나누는 것도 같은 이유입니다.</p>
 <h2>VLAN: 스위치 한 대를 여러 대처럼</h2>
 <p>VLAN은 스위치 한 대 안을 논리적으로 여러 스위치로 나눠, <b>브로드캐스트 도메인을 분리</b>합니다. 책은 스위치 안에 색이 다른 스위치 세 대가 들어 있다고 그립니다.</p>
@@ -542,12 +461,7 @@ curl -v http://10.0.1.5:8082/  <span class="c"># 7계층: HTTP 응답이 오나<
 <p><code>/26</code>은 "앞 26비트가 네트워크 부분"이라는 뜻입니다. 지금은 이 표기를 주로 씁니다.</p>
 <h2>클래스에서 CIDR로</h2>
 <p>책은 주소를 첫 덩어리 값으로 나누는 클래스 체계를 설명합니다.</p>
-<div class="tbl"><table>
-<tr><th>클래스</th><th>첫 덩어리</th><th>기본 마스크</th><th>네트워크당 장비 수</th></tr>
-<tr><td>A</td><td>1~126</td><td>/8</td><td>약 1,677만</td></tr>
-<tr><td>B</td><td>128~191</td><td>/16</td><td>65,534</td></tr>
-<tr><td>C</td><td>192~223</td><td>/24</td><td>254</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>클래스</th><th>첫 덩어리</th><th>기본 마스크</th><th>네트워크당 장비 수</th></tr><tr><td data-label="클래스">A</td><td data-label="첫 덩어리">1~126</td><td data-label="기본 마스크">/8</td><td data-label="네트워크당 장비 수">약 1,677만</td></tr><tr><td data-label="클래스">B</td><td data-label="첫 덩어리">128~191</td><td data-label="기본 마스크">/16</td><td data-label="네트워크당 장비 수">65,534</td></tr><tr><td data-label="클래스">C</td><td data-label="첫 덩어리">192~223</td><td data-label="기본 마스크">/24</td><td data-label="네트워크당 장비 수">254</td></tr></table></div>
 <div class="callout warn"><b>2007년 책과 지금</b>클래스 체계는 1993년에 CIDR로 바뀌었습니다. 클래스 단위로만 나누면 주소 낭비가 심해서, 지금은 <code>/숫자</code>로 경계를 자유롭게 정합니다. <code>10.0.0.0/16</code>은 "A 클래스"가 아니라 그냥 /16입니다. 다만 호스트 수를 세는 공식은 그대로 씁니다.</div>
 <h2>사설 IP 대역</h2>
 <p>인터넷에 나가지 않는 내부 전용 주소입니다. 회사마다, 집마다 같은 대역을 써도 됩니다. 밖으로 나갈 때는 NAT가 공인 IP로 바꿔 줍니다.</p>
@@ -570,13 +484,7 @@ curl -v http://10.0.1.5:8082/  <span class="c"># 7계층: HTTP 응답이 오나<
 <li>각 블록의 첫 주소는 <b>네트워크 주소</b>, 마지막 주소는 <b>브로드캐스트 주소</b>라서 장비에 줄 수 없습니다. 그래서 2를 뺍니다.</li>
 </ol>
 <h3>예제: 192.168.1.0/26</h3>
-<div class="tbl"><table>
-<tr><th>서브넷</th><th>네트워크 주소</th><th>쓸 수 있는 범위</th><th>브로드캐스트</th></tr>
-<tr><td>1</td><td>192.168.1.0</td><td>.1 ~ .62</td><td>.63</td></tr>
-<tr><td>2</td><td>192.168.1.64</td><td>.65 ~ .126</td><td>.127</td></tr>
-<tr><td>3</td><td>192.168.1.128</td><td>.129 ~ .190</td><td>.191</td></tr>
-<tr><td>4</td><td>192.168.1.192</td><td>.193 ~ .254</td><td>.255</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>서브넷</th><th>네트워크 주소</th><th>쓸 수 있는 범위</th><th>브로드캐스트</th></tr><tr><td data-label="서브넷">1</td><td data-label="네트워크 주소">192.168.1.0</td><td data-label="쓸 수 있는 범위">.1 ~ .62</td><td data-label="브로드캐스트">.63</td></tr><tr><td data-label="서브넷">2</td><td data-label="네트워크 주소">192.168.1.64</td><td data-label="쓸 수 있는 범위">.65 ~ .126</td><td data-label="브로드캐스트">.127</td></tr><tr><td data-label="서브넷">3</td><td data-label="네트워크 주소">192.168.1.128</td><td data-label="쓸 수 있는 범위">.129 ~ .190</td><td data-label="브로드캐스트">.191</td></tr><tr><td data-label="서브넷">4</td><td data-label="네트워크 주소">192.168.1.192</td><td data-label="쓸 수 있는 범위">.193 ~ .254</td><td data-label="브로드캐스트">.255</td></tr></table></div>
 <p>호스트 비트가 6개라 블록 크기는 64이고, 서브넷마다 장비 62대를 둘 수 있습니다. 4개 블록 × 64 = 256으로 /24 하나와 딱 맞습니다.</p>
 <div class="callout"><b>클라우드에서는 조금 더 뺀다</b>클라우드는 서브넷마다 게이트웨이, DNS 같은 용도로 주소 몇 개를 미리 예약합니다. 예를 들어 AWS는 서브넷마다 5개를 예약해서 /26에서 실제로 쓸 수 있는 주소는 59개입니다. 예약 개수는 클라우드마다 다르니 서브넷을 잡을 때 여유를 둡니다.</div>
 <h2>기본 게이트웨이와 DHCP</h2>
@@ -595,13 +503,7 @@ curl -v http://10.0.1.5:8082/  <span class="c"># 7계층: HTTP 응답이 오나<
 </ul>
 <h2>운반되는 것과 길을 찾는 것</h2>
 <p>책은 이름이 비슷한 두 용어를 자동차에 비유해 구분합니다.</p>
-<div class="tbl"><table>
-<tr><th>용어</th><th>비유</th><th>예</th></tr>
-<tr><td>라우티드 프로토콜</td><td>승객. 실려 가는 쪽</td><td>IP</td></tr>
-<tr><td>라우팅 프로토콜</td><td>운전기사. 길을 찾는 쪽</td><td>OSPF, BGP</td></tr>
-<tr><td>라우터</td><td>자동차</td><td></td></tr>
-<tr><td>라우팅 테이블</td><td>운전기사의 길 메모장</td><td></td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>용어</th><th>비유</th><th>예</th></tr><tr><td data-label="용어">라우티드 프로토콜</td><td data-label="비유">승객. 실려 가는 쪽</td><td data-label="예">IP</td></tr><tr><td data-label="용어">라우팅 프로토콜</td><td data-label="비유">운전기사. 길을 찾는 쪽</td><td data-label="예">OSPF, BGP</td></tr><tr><td data-label="용어">라우터</td><td data-label="비유">자동차</td><td data-label="예"></td></tr><tr><td data-label="용어">라우팅 테이블</td><td data-label="비유">운전기사의 길 메모장</td><td data-label="예"></td></tr></table></div>
 <h2>라우팅 테이블: 목적지별 출구 표</h2>
 <p>라우팅 테이블은 "이 네트워크로 가려면 이 출구, 다음은 이 라우터"를 적은 표입니다. 패킷이 오면 목적지 주소와 가장 구체적으로 맞는 줄을 찾아 그쪽으로 보냅니다. <b>맞는 줄이 하나도 없으면 패킷은 버려집니다.</b></p>
 <pre><code><span class="c"># 클라우드 VPC 라우팅 테이블의 전형적인 모양 (예시)</span>
@@ -612,13 +514,7 @@ curl -v http://10.0.1.5:8082/  <span class="c"># 7계층: HTTP 응답이 오나<
 <p><code>0.0.0.0/0</code>은 "어떤 목적지든"이라는 뜻입니다. 다른 줄과 하나도 맞지 않는 패킷은 모두 이 길로 갑니다. 책은 길 잃은 양을 다 받아 주는 미아 보호소에 비유합니다.</p>
 <p>집 PC의 <b>기본 게이트웨이</b>가 바로 이것입니다. 내 네트워크 밖으로 가는 건 전부 공유기에 맡깁니다. 서버나 Pod에서 외부 API 호출이 타임아웃 나면, 밖으로 나가는 이 경로가 빠졌는지도 의심해 볼 수 있습니다.</p>
 <h2>정적 라우팅과 동적 라우팅</h2>
-<div class="tbl"><table>
-<tr><th></th><th>정적(스태틱)</th><th>동적(다이내믹)</th></tr>
-<tr><td>누가 경로를 넣나</td><td>사람이 직접</td><td>라우터끼리 정보를 주고받아 자동으로</td></tr>
-<tr><td>장애가 나면</td><td>스스로 못 돌아간다</td><td>다른 길로 알아서 돌아간다</td></tr>
-<tr><td>부담</td><td>가볍고 예측 가능</td><td>CPU·메모리를 더 쓴다</td></tr>
-<tr><td>책의 비유</td><td>"부산은 무조건 비행기". 결항해도 공항으로 간다</td><td>결항이면 기차, 안 되면 자동차</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th></th><th>정적(스태틱)</th><th>동적(다이내믹)</th></tr><tr><td data-label="">누가 경로를 넣나</td><td data-label="정적(스태틱)">사람이 직접</td><td data-label="동적(다이내믹)">라우터끼리 정보를 주고받아 자동으로</td></tr><tr><td data-label="">장애가 나면</td><td data-label="정적(스태틱)">스스로 못 돌아간다</td><td data-label="동적(다이내믹)">다른 길로 알아서 돌아간다</td></tr><tr><td data-label="">부담</td><td data-label="정적(스태틱)">가볍고 예측 가능</td><td data-label="동적(다이내믹)">CPU·메모리를 더 쓴다</td></tr><tr><td data-label="">책의 비유</td><td data-label="정적(스태틱)">"부산은 무조건 비행기". 결항해도 공항으로 간다</td><td data-label="동적(다이내믹)">결항이면 기차, 안 되면 자동차</td></tr></table></div>
 <p>동적 라우팅은 다시 두 방식으로 나뉩니다.</p>
 <ul>
 <li><b>디스턴스 벡터</b>: 이웃에게서 들은 "어디까지 몇 칸"만 알고, 소식을 이웃에서 이웃으로 릴레이합니다. 단순하지만 변화가 퍼지는 데 오래 걸립니다. 예: RIP</li>
@@ -660,22 +556,11 @@ curl -v https://example.com <span class="c"># HTTP까지 가는지, 어디서 �
 서브넷 마스크 255.255.255.248  →  와일드카드 0.0.0.7       (= /29)</code></pre>
 <p>클라우드 규칙은 와일드카드 대신 <code>10.0.0.0/16</code> 같은 CIDR로 적습니다. 범위를 읽는 감각은 같습니다.</p>
 <h2>클라우드에서는 두 종류의 문지기</h2>
-<div class="tbl"><table>
-<tr><th></th><th>보안 그룹 · ACG</th><th>네트워크 ACL (NACL)</th></tr>
-<tr><td>붙는 곳</td><td>서버 하나하나</td><td>서브넷 입구</td></tr>
-<tr><td>규칙 종류</td><td>허용만</td><td>허용과 거부</td></tr>
-<tr><td>판정 방식</td><td>순서 없이, 맞는 허용이 하나라도 있으면 통과</td><td>번호 순서대로, 첫 일치에서 멈춤. 책의 ACL과 같다</td></tr>
-<tr><td>응답 트래픽</td><td>상태를 기억해서 자동 허용 (stateful)</td><td>기억하지 않아 응답 포트도 직접 열어야 함 (stateless)</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th></th><th>보안 그룹 · ACG</th><th>네트워크 ACL (NACL)</th></tr><tr><td data-label="">붙는 곳</td><td data-label="보안 그룹 · ACG">서버 하나하나</td><td data-label="네트워크 ACL (NACL)">서브넷 입구</td></tr><tr><td data-label="">규칙 종류</td><td data-label="보안 그룹 · ACG">허용만</td><td data-label="네트워크 ACL (NACL)">허용과 거부</td></tr><tr><td data-label="">판정 방식</td><td data-label="보안 그룹 · ACG">순서 없이, 맞는 허용이 하나라도 있으면 통과</td><td data-label="네트워크 ACL (NACL)">번호 순서대로, 첫 일치에서 멈춤. 책의 ACL과 같다</td></tr><tr><td data-label="">응답 트래픽</td><td data-label="보안 그룹 · ACG">상태를 기억해서 자동 허용 (stateful)</td><td data-label="네트워크 ACL (NACL)">기억하지 않아 응답 포트도 직접 열어야 함 (stateless)</td></tr></table></div>
 <p><b>상태를 기억한다</b>는 건, 안에서 먼저 건 연결의 답장은 따로 허용하지 않아도 들어온다는 뜻입니다. 경비원이 "아까 나간 분이 돌아오신 거네요" 하고 알아보는 것입니다.</p>
 <h2>NAT: 우편실의 주소 바꾸기</h2>
 <p>NAT는 사설 주소를 공인 주소로 바꿔 내보내고, 답장이 오면 다시 원래 주인에게 돌려줍니다. 라우터는 누구를 어떤 주소로 바꿨는지 <b>NAT 테이블</b>이라는 장부에 적어 두고, 답장이 오면 장부를 보고 되돌립니다.</p>
-<div class="tbl"><table>
-<tr><th>방식</th><th>바꾸는 법</th><th>밖에서 먼저 접속</th><th>클라우드에서</th></tr>
-<tr><td>정적 NAT</td><td>내부 1대 ↔ 공인 주소 1개 고정</td><td>가능. 서버 공개용</td><td>서버에 공인 IP 붙이기</td></tr>
-<tr><td>동적 NAT</td><td>공인 주소 묶음에서 그때그때 1:1로 빌려줌</td><td>사실상 불가</td><td>드물다</td></tr>
-<tr><td>PAT</td><td>여러 대가 공인 주소 1개를 같이 쓰고 포트 번호로 구분</td><td>불가. 포트포워딩을 따로 해야 함</td><td>NAT 게이트웨이</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>방식</th><th>바꾸는 법</th><th>밖에서 먼저 접속</th><th>클라우드에서</th></tr><tr><td data-label="방식">정적 NAT</td><td data-label="바꾸는 법">내부 1대 ↔ 공인 주소 1개 고정</td><td data-label="밖에서 먼저 접속">가능. 서버 공개용</td><td data-label="클라우드에서">서버에 공인 IP 붙이기</td></tr><tr><td data-label="방식">동적 NAT</td><td data-label="바꾸는 법">공인 주소 묶음에서 그때그때 1:1로 빌려줌</td><td data-label="밖에서 먼저 접속">사실상 불가</td><td data-label="클라우드에서">드물다</td></tr><tr><td data-label="방식">PAT</td><td data-label="바꾸는 법">여러 대가 공인 주소 1개를 같이 쓰고 포트 번호로 구분</td><td data-label="밖에서 먼저 접속">불가. 포트포워딩을 따로 해야 함</td><td data-label="클라우드에서">NAT 게이트웨이</td></tr></table></div>
 <p>책은 정적 NAT와 동적 NAT까지 다룹니다. PAT는 책 범위 밖이지만, 지금 집 공유기와 클라우드에서 가장 흔한 방식이라 함께 넣었습니다.</p>
 <div class="callout"><b>외부 업체가 "IP 화이트리스트"를 달라고 하면</b>상대에게 보이는 우리 주소는 서버의 사설 IP가 아니라 NAT를 거친 공인 IP입니다. 클라우드라면 NAT 게이트웨이의 공인 IP를 알려 줘야 합니다.</div>
 <h2>HSRP: 주인이 바뀌어도 그대로인 대표 번호</h2>
@@ -684,12 +569,7 @@ curl -v https://example.com <span class="c"># HTTP까지 가는지, 어디서 �
 <p>HSRP는 Hot Standby Router Protocol의 줄임말이고 시스코 전용입니다. 같은 일을 하는 표준은 VRRP입니다.</p>
 <h2>방화벽과 DMZ</h2>
 <p>라우터의 ACL은 주소와 포트까지만 보고, 라우터는 원래 길 안내가 본업이라 무거운 검사를 맡기기 어렵습니다. 그래서 전용 방화벽을 둡니다. 방화벽은 네트워크를 보통 세 구역으로 나눕니다.</p>
-<div class="tbl"><table>
-<tr><th>구역</th><th>무엇을 두나</th><th>비유</th></tr>
-<tr><td>내부</td><td>사내 PC, DB 같은 숨겨야 할 것</td><td>아파트 세대 안</td></tr>
-<tr><td>DMZ</td><td>웹 서버처럼 일부러 밖에 공개하는 서버</td><td>단지 안 상가. 외부인도 들어온다</td></tr>
-<tr><td>외부</td><td>인터넷</td><td>단지 밖 도로</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>구역</th><th>무엇을 두나</th><th>비유</th></tr><tr><td data-label="구역">내부</td><td data-label="무엇을 두나">사내 PC, DB 같은 숨겨야 할 것</td><td data-label="비유">아파트 세대 안</td></tr><tr><td data-label="구역">DMZ</td><td data-label="무엇을 두나">웹 서버처럼 일부러 밖에 공개하는 서버</td><td data-label="비유">단지 안 상가. 외부인도 들어온다</td></tr><tr><td data-label="구역">외부</td><td data-label="무엇을 두나">인터넷</td><td data-label="비유">단지 밖 도로</td></tr></table></div>
 <p>방화벽 하나가 가운데 서서 세 구역을 각각 연결하고, 구역 사이마다 규칙을 둡니다.</p>
 <pre><code>             인터넷
                │  443만 허용
@@ -717,12 +597,7 @@ curl -v https://example.com <span class="c"># HTTP까지 가는지, 어디서 �
 </ol>
 <h2>TCP: 전화 연결처럼 확인하고 시작한다</h2>
 <p>TCP는 보내기 전에 서로 들리는지부터 확인합니다. 이 세 번의 인사를 3-way handshake라고 합니다.</p>
-<div class="tbl"><table>
-<tr><th>순서</th><th>이름</th><th>전화 비유</th></tr>
-<tr><td>PC → 서버</td><td>SYN</td><td>여보세요, 들리세요?</td></tr>
-<tr><td>서버 → PC</td><td>SYN + ACK</td><td>네 들려요. 제 말도 들리세요?</td></tr>
-<tr><td>PC → 서버</td><td>ACK</td><td>네 들려요. 이제 말할게요</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>순서</th><th>이름</th><th>전화 비유</th></tr><tr><td data-label="순서">PC → 서버</td><td data-label="이름">SYN</td><td data-label="전화 비유">여보세요, 들리세요?</td></tr><tr><td data-label="순서">서버 → PC</td><td data-label="이름">SYN + ACK</td><td data-label="전화 비유">네 들려요. 제 말도 들리세요?</td></tr><tr><td data-label="순서">PC → 서버</td><td data-label="이름">ACK</td><td data-label="전화 비유">네 들려요. 이제 말할게요</td></tr></table></div>
 <p><b>왜 세 번일까요?</b> 양쪽 모두 "내가 보낸 게 닿는다"와 "상대가 보낸 게 들린다"를 확인해야 하기 때문입니다. 두 번으로는 서버가 자기 말이 닿았는지 알 수 없습니다.</p>
 <p>연결이 된 뒤에도 TCP는 조각마다 번호를 매기고, 받았다는 확인이 안 오면 다시 보냅니다. 그래서 순서가 뒤섞이거나 빠지지 않습니다. 반대로 <b>UDP</b>는 확인 없이 던지는 엽서입니다. 빠르지만 잃어버려도 모릅니다.</p>
 <h2>TLS: 세 가지를 지킨다</h2>
@@ -735,27 +610,12 @@ curl -v https://example.com <span class="c"># HTTP까지 가는지, 어디서 �
 <div class="callout"><b>인프라설명 자료와 다른 점</b>자료의 TLS 그림에는 이 키 교환이 빠져 있었고, Finished도 한쪽만 보내는 것처럼 그려져 있었습니다. 실제로는 키 재료가 Client Hello와 Server Hello에 함께 실려 오가고, Finished는 양쪽이 모두 보냅니다.</div>
 <h2>HTTP: 요청과 응답</h2>
 <p>요청은 "무엇을(메서드) 어디에(경로) 어떤 조건으로(헤더) 무엇을 담아(본문)"입니다. 응답은 상태 코드와 본문입니다. 백엔드 개발자가 매일 보는 상태 코드를 네트워크 관점에서 다시 정리하면 이렇습니다.</p>
-<div class="tbl"><table>
-<tr><th>코드</th><th>뜻</th><th>흔한 원인</th></tr>
-<tr><td>200·201</td><td>성공 · 생성됨</td><td></td></tr>
-<tr><td>400</td><td>요청 형식이 틀림</td><td>필수 파라미터 누락, 타입 불일치</td></tr>
-<tr><td>401</td><td>누구인지 모름</td><td>토큰이 없거나 만료됨. refresh로 갱신</td></tr>
-<tr><td>403</td><td>누구인지는 아는데 권한 없음</td><td>토큰에 담긴 권한 범위 밖</td></tr>
-<tr><td>404</td><td>그런 경로나 자원이 없음</td><td>경로 오타, 없는 ID</td></tr>
-<tr><td>500</td><td>서버 안에서 터짐</td><td>앱 예외. 로그를 본다</td></tr>
-<tr><td>502·504</td><td>앞단이 뒤쪽 서버에 못 닿음 · 너무 오래 걸림</td><td>Ingress 뒤 Pod가 죽었거나 응답이 느림</td></tr>
-<tr><td>503</td><td>지금 받을 수 없음</td><td>준비된 Pod가 없음, 또는 인그레스가 일부러 막은 경로</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>코드</th><th>뜻</th><th>흔한 원인</th></tr><tr><td data-label="코드">200·201</td><td data-label="뜻">성공 · 생성됨</td><td data-label="흔한 원인"></td></tr><tr><td data-label="코드">400</td><td data-label="뜻">요청 형식이 틀림</td><td data-label="흔한 원인">필수 파라미터 누락, 타입 불일치</td></tr><tr><td data-label="코드">401</td><td data-label="뜻">누구인지 모름</td><td data-label="흔한 원인">토큰이 없거나 만료됨. refresh로 갱신</td></tr><tr><td data-label="코드">403</td><td data-label="뜻">누구인지는 아는데 권한 없음</td><td data-label="흔한 원인">토큰에 담긴 권한 범위 밖</td></tr><tr><td data-label="코드">404</td><td data-label="뜻">그런 경로나 자원이 없음</td><td data-label="흔한 원인">경로 오타, 없는 ID</td></tr><tr><td data-label="코드">500</td><td data-label="뜻">서버 안에서 터짐</td><td data-label="흔한 원인">앱 예외. 로그를 본다</td></tr><tr><td data-label="코드">502·504</td><td data-label="뜻">앞단이 뒤쪽 서버에 못 닿음 · 너무 오래 걸림</td><td data-label="흔한 원인">Ingress 뒤 Pod가 죽었거나 응답이 느림</td></tr><tr><td data-label="코드">503</td><td data-label="뜻">지금 받을 수 없음</td><td data-label="흔한 원인">준비된 Pod가 없음, 또는 인그레스가 일부러 막은 경로</td></tr></table></div>
 <p>502·503·504는 앱이 아니라 <b>앞에 선 Ingress가</b> 대신 답한 경우가 많습니다. 앱 로그에 아무것도 없다면 요청이 앱까지 오지 못한 것입니다.</p>
 <h2>HTTP/3: TCP 대신 UDP 위의 QUIC</h2>
 <p>요즘 크롬은 google.com에 대부분 HTTP/3로 접속합니다. HTTP/3는 TCP 대신 UDP 위에 QUIC이라는 규칙을 얹고, TCP 인사와 TLS 인사를 한 번에 합칩니다. 그래서 위의 5번과 6번이 하나로 줄어 더 빨리 시작합니다.</p>
 <h2>빠르다는 말의 세 가지 뜻</h2>
-<div class="tbl"><table>
-<tr><th>개념</th><th>도로 비유</th><th>단위</th></tr>
-<tr><td>대역폭</td><td>차선 수. 한 번에 지나갈 수 있는 최대량</td><td>Mbps</td></tr>
-<tr><td>처리량</td><td>실제로 지나간 차 수</td><td>Mbps</td></tr>
-<tr><td>지연 시간</td><td>차 한 대가 목적지에 닿는 데 걸린 시간</td><td>ms</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>개념</th><th>도로 비유</th><th>단위</th></tr><tr><td data-label="개념">대역폭</td><td data-label="도로 비유">차선 수. 한 번에 지나갈 수 있는 최대량</td><td data-label="단위">Mbps</td></tr><tr><td data-label="개념">처리량</td><td data-label="도로 비유">실제로 지나간 차 수</td><td data-label="단위">Mbps</td></tr><tr><td data-label="개념">지연 시간</td><td data-label="도로 비유">차 한 대가 목적지에 닿는 데 걸린 시간</td><td data-label="단위">ms</td></tr></table></div>
 <p><b>차선을 늘려도 서울에서 부산까지 걸리는 시간은 그대로입니다.</b> 대역폭이 커지면 큰 파일은 빨리 받지만, 작은 API 요청이 빨라지지는 않습니다. 작은 요청이 느리다면 지연 시간이나 서버 처리 시간을 의심합니다.</p>
 <h3>단위 계산</h3>
 <p>b는 비트, B는 바이트이고 8비트가 1바이트입니다. 그래서 Mbps를 8로 나누면 MB/s가 됩니다.</p>
@@ -775,13 +635,7 @@ curl -v https://example.com <span class="c"># HTTP까지 가는지, 어디서 �
 
 <h2>네 개의 층</h2>
 <p>물류센터의 IoT 시스템은 거의 다 아래 네 층으로 나뉩니다. 식당으로 비유하면 산지, 손질장, 본점 주방, 손님 식탁입니다.</p>
-<div class="tbl"><table>
-<tr><th>층</th><th>비유</th><th>하는 일</th><th>예시</th></tr>
-<tr><td>센서</td><td>산지</td><td>세상을 재서 숫자·사진으로 바꿉니다</td><td>카메라, LiDAR, GPS, RFID 리더, 무게 센서</td></tr>
-<tr><td>엣지</td><td>현장 손질장</td><td>원재료를 현장에서 다듬어 필요한 것만 남깁니다</td><td>도크 옆 GPU PC, 지게차에 실은 소형 PC</td></tr>
-<tr><td>서버</td><td>본점 주방</td><td>모인 결과를 저장하고 업무 판정을 합니다</td><td>쿠버네티스에 뜬 백엔드 서비스와 DB</td></tr>
-<tr><td>화면</td><td>손님 식탁</td><td>사람이 보고 판단할 수 있게 보여 줍니다</td><td>관제 웹, 3D 지도, 태블릿, 경광등</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>층</th><th>비유</th><th>하는 일</th><th>예시</th></tr><tr><td data-label="층">센서</td><td data-label="비유">산지</td><td data-label="하는 일">세상을 재서 숫자·사진으로 바꿉니다</td><td data-label="예시">카메라, LiDAR, GPS, RFID 리더, 무게 센서</td></tr><tr><td data-label="층">엣지</td><td data-label="비유">현장 손질장</td><td data-label="하는 일">원재료를 현장에서 다듬어 필요한 것만 남깁니다</td><td data-label="예시">도크 옆 GPU PC, 지게차에 실은 소형 PC</td></tr><tr><td data-label="층">서버</td><td data-label="비유">본점 주방</td><td data-label="하는 일">모인 결과를 저장하고 업무 판정을 합니다</td><td data-label="예시">쿠버네티스에 뜬 백엔드 서비스와 DB</td></tr><tr><td data-label="층">화면</td><td data-label="비유">손님 식탁</td><td data-label="하는 일">사람이 보고 판단할 수 있게 보여 줍니다</td><td data-label="예시">관제 웹, 3D 지도, 태블릿, 경광등</td></tr></table></div>
 <p>여기서 <b>엣지(edge)</b>는 "네트워크의 가장자리", 즉 데이터가 생기는 현장 바로 옆이라는 뜻입니다. 클라우드가 멀리 있는 본점이라면 엣지는 현장에 둔 분점입니다.</p>
 
 <h2>가상 물류센터에서 박스 하나 세기</h2>
@@ -805,13 +659,7 @@ curl -v https://example.com <span class="c"># HTTP까지 가는지, 어디서 �
 
 <h2>웹 API와 무엇이 다른가</h2>
 <p>받는 쪽 서버 코드는 평범한 Spring 서비스처럼 보입니다. 하지만 보내는 쪽이 사람이 아니라 기계라서 신경 쓸 것이 달라집니다.</p>
-<div class="tbl"><table>
-<tr><th>상황</th><th>무슨 일이 생기나</th><th>서버가 하는 일</th></tr>
-<tr><td>같은 메시지가 두 번 온다</td><td>응답을 못 받은 장비가 다시 보냅니다</td><td>메시지에 고유 번호를 두고, 이미 받은 것이면 무시합니다(멱등 처리)</td></tr>
-<tr><td>장비가 조용히 죽는다</td><td>에러도 없이 그냥 안 옵니다</td><td>몇 초마다 "살아 있어요"(하트비트)를 받고, 끊기면 오프라인으로 표시합니다</td></tr>
-<tr><td>시각이 두 개다</td><td>장비가 잰 시각과 서버가 받은 시각이 다릅니다. 끊겼다 몰아서 보내면 몇 분씩 차이 납니다</td><td>둘 다 저장하고, 판정에는 장비 시각을 씁니다. 장비 시계가 맞도록 시간 동기화(NTP)도 챙깁니다</td></tr>
-<tr><td>로그인할 사람이 없다</td><td>아이디·비밀번호를 칠 수 없습니다</td><td>장비마다 미리 발급한 키(디바이스 키)나 인증서로 확인합니다</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>상황</th><th>무슨 일이 생기나</th><th>서버가 하는 일</th></tr><tr><td data-label="상황">같은 메시지가 두 번 온다</td><td data-label="무슨 일이 생기나">응답을 못 받은 장비가 다시 보냅니다</td><td data-label="서버가 하는 일">메시지에 고유 번호를 두고, 이미 받은 것이면 무시합니다(멱등 처리)</td></tr><tr><td data-label="상황">장비가 조용히 죽는다</td><td data-label="무슨 일이 생기나">에러도 없이 그냥 안 옵니다</td><td data-label="서버가 하는 일">몇 초마다 "살아 있어요"(하트비트)를 받고, 끊기면 오프라인으로 표시합니다</td></tr><tr><td data-label="상황">시각이 두 개다</td><td data-label="무슨 일이 생기나">장비가 잰 시각과 서버가 받은 시각이 다릅니다. 끊겼다 몰아서 보내면 몇 분씩 차이 납니다</td><td data-label="서버가 하는 일">둘 다 저장하고, 판정에는 장비 시각을 씁니다. 장비 시계가 맞도록 시간 동기화(NTP)도 챙깁니다</td></tr><tr><td data-label="상황">로그인할 사람이 없다</td><td data-label="무슨 일이 생기나">아이디·비밀번호를 칠 수 없습니다</td><td data-label="서버가 하는 일">장비마다 미리 발급한 키(디바이스 키)나 인증서로 확인합니다</td></tr></table></div>
 
 <h2>앞으로 배울 것</h2>
 <p>IoT 기초 2~7강에서는 각 층을 하나씩 봅니다. 센서(2강), 엣지(3강), 층 사이를 잇는 통신 방식(4~6강), 위치와 좌표(7강) 순서입니다. 비전 1~3강은 카메라와 LiDAR로 물체를 찾는 원리를, 현장 사례 1~6강은 가상 물류센터의 시스템을 처음부터 끝까지 따라갑니다.</p>
@@ -821,14 +669,7 @@ curl -v https://example.com <span class="c"># HTTP까지 가는지, 어디서 �
 <p>센서는 세상을 숫자로 바꾸는 장치입니다. 서버 개발자가 센서를 직접 다루지는 않지만, <b>어떤 센서가 무엇을 잘 재고 어디서 틀리는지</b>를 알아야 들어온 값을 믿을지 말지 판단할 수 있습니다.</p>
 
 <h2>한눈에 보기</h2>
-<div class="tbl"><table>
-<tr><th>센서</th><th>재는 것</th><th>나오는 데이터</th><th>약한 곳</th></tr>
-<tr><td>카메라</td><td>색, 모양, 글자</td><td>사진·영상</td><td>어둠, 역광, 가려짐. 거리는 잘 모름</td></tr>
-<tr><td>LiDAR</td><td>거리와 3D 모양</td><td>점 수십만 개(포인트클라우드)</td><td>색과 글자를 못 읽음. 비·먼지, 유리</td></tr>
-<tr><td>GPS·RTK</td><td>지구 위 위치(위도·경도)</td><td>좌표 몇 개</td><td>실내·건물 사이에서 신호가 막힘</td></tr>
-<tr><td>RFID</td><td>근처 태그의 ID</td><td>태그 번호</td><td>금속·액체 근처, 옆 태그까지 읽힘</td></tr>
-<tr><td>무게·거리·높이 센서</td><td>하중, 떨어진 거리, 포크 높이</td><td>숫자 하나</td><td>진동, 설치 위치 오차</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>센서</th><th>재는 것</th><th>나오는 데이터</th><th>약한 곳</th></tr><tr><td data-label="센서">카메라</td><td data-label="재는 것">색, 모양, 글자</td><td data-label="나오는 데이터">사진·영상</td><td data-label="약한 곳">어둠, 역광, 가려짐. 거리는 잘 모름</td></tr><tr><td data-label="센서">LiDAR</td><td data-label="재는 것">거리와 3D 모양</td><td data-label="나오는 데이터">점 수십만 개(포인트클라우드)</td><td data-label="약한 곳">색과 글자를 못 읽음. 비·먼지, 유리</td></tr><tr><td data-label="센서">GPS·RTK</td><td data-label="재는 것">지구 위 위치(위도·경도)</td><td data-label="나오는 데이터">좌표 몇 개</td><td data-label="약한 곳">실내·건물 사이에서 신호가 막힘</td></tr><tr><td data-label="센서">RFID</td><td data-label="재는 것">근처 태그의 ID</td><td data-label="나오는 데이터">태그 번호</td><td data-label="약한 곳">금속·액체 근처, 옆 태그까지 읽힘</td></tr><tr><td data-label="센서">무게·거리·높이 센서</td><td data-label="재는 것">하중, 떨어진 거리, 포크 높이</td><td data-label="나오는 데이터">숫자 하나</td><td data-label="약한 곳">진동, 설치 위치 오차</td></tr></table></div>
 
 <h2>카메라: 사람 눈 대신</h2>
 <p>현장 카메라는 크게 두 가지입니다.</p>
@@ -874,23 +715,12 @@ curl -v https://example.com <span class="c"># HTTP까지 가는지, 어디서 �
 <p>1강에서 엣지는 "현장에 둔 분점"이라고 했습니다. 이번 강에서는 그 분점에 무엇이 있고, 무엇을 맡기며, <b>본점(서버)과 연락이 끊겼을 때 어떻게 버티는지</b>를 봅니다.</p>
 
 <h2>엣지에는 무엇이 있나</h2>
-<div class="tbl"><table>
-<tr><th>종류</th><th>생김새</th><th>주로 하는 일</th></tr>
-<tr><td>GPU PC</td><td>도크 옆 랙이나 함체 안의 데스크톱급 PC</td><td>카메라 여러 대의 영상으로 AI 모델 돌리기, LiDAR 점 처리</td></tr>
-<tr><td>소형 보드</td><td>손바닥만 한 GPU 보드나 산업용 미니 PC</td><td>지게차·로봇에 싣고 다니며 센서 값 모으기, 가벼운 판정</td></tr>
-<tr><td>게이트웨이</td><td>공유기처럼 생긴 상자</td><td>여러 센서·장비를 묶어 서버와 대신 통신, 프로토콜 바꾸기</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>종류</th><th>생김새</th><th>주로 하는 일</th></tr><tr><td data-label="종류">GPU PC</td><td data-label="생김새">도크 옆 랙이나 함체 안의 데스크톱급 PC</td><td data-label="주로 하는 일">카메라 여러 대의 영상으로 AI 모델 돌리기, LiDAR 점 처리</td></tr><tr><td data-label="종류">소형 보드</td><td data-label="생김새">손바닥만 한 GPU 보드나 산업용 미니 PC</td><td data-label="주로 하는 일">지게차·로봇에 싣고 다니며 센서 값 모으기, 가벼운 판정</td></tr><tr><td data-label="종류">게이트웨이</td><td data-label="생김새">공유기처럼 생긴 상자</td><td data-label="주로 하는 일">여러 센서·장비를 묶어 서버와 대신 통신, 프로토콜 바꾸기</td></tr></table></div>
 <p>어느 쪽이든 리눅스가 돌고, 그 위에서 프로그램이 <b>컨테이너</b>로 뜨는 경우가 많습니다. 인프라 과정에서 본 도커 이미지가 현장 PC에서도 그대로 쓰입니다.</p>
 
 <h2>무엇을 엣지에 두고, 무엇을 서버에 두나</h2>
 <p>기준은 단순합니다. <b>원본에 가까운 일, 빨라야 하는 일은 엣지</b>, <b>여러 현장을 모아야 하는 일, 업무 규칙은 서버</b>입니다.</p>
-<div class="tbl"><table>
-<tr><th>엣지</th><th>서버</th></tr>
-<tr><td>사진에서 박스 찾기, 개수 세기</td><td>출고 지시와 비교해 "부족·초과" 판정</td></tr>
-<tr><td>LiDAR 점에서 사람이 위험 구역에 들어왔는지 보기</td><td>경보 이력 저장, 통계, 관리자 알림</td></tr>
-<tr><td>지게차가 짐을 들었는지·내렸는지 감지</td><td>그 짐을 재고로 등록하고 위치 갱신</td></tr>
-<tr><td>경광등을 바로 켜기</td><td>화면에 실시간 표시, 다른 시스템과 연동</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>엣지</th><th>서버</th></tr><tr><td data-label="엣지">사진에서 박스 찾기, 개수 세기</td><td data-label="서버">출고 지시와 비교해 "부족·초과" 판정</td></tr><tr><td data-label="엣지">LiDAR 점에서 사람이 위험 구역에 들어왔는지 보기</td><td data-label="서버">경보 이력 저장, 통계, 관리자 알림</td></tr><tr><td data-label="엣지">지게차가 짐을 들었는지·내렸는지 감지</td><td data-label="서버">그 짐을 재고로 등록하고 위치 갱신</td></tr><tr><td data-label="엣지">경광등을 바로 켜기</td><td data-label="서버">화면에 실시간 표시, 다른 시스템과 연동</td></tr></table></div>
 <div class="callout"><b>업무 규칙은 서버에 둔다</b>"이 고객사는 박스 2개까지 오차를 허용" 같은 규칙을 엣지에 넣으면, 규칙이 바뀔 때마다 현장 PC 수십 대를 고쳐야 합니다. 엣지는 "본 것"을 보내고, "그래서 맞는지"는 서버가 정하는 편이 관리하기 쉽습니다.</div>
 
 <h2>끊겨도 버티기: 저장 후 전달</h2>
@@ -936,13 +766,7 @@ curl -v https://example.com <span class="c"># HTTP까지 가는지, 어디서 �
 
 <h2>토픽: 슬래시로 나눈 주소</h2>
 <p>토픽은 파일 경로처럼 슬래시로 층을 나눈 문자열입니다. 아래는 가상 예시입니다.</p>
-<div class="tbl"><table>
-<tr><th>토픽</th><th>뜻</th></tr>
-<tr><td><code>center1/dock/3/count</code></td><td>1센터 도크 3번의 개수 결과</td></tr>
-<tr><td><code>center1/dock/3/status</code></td><td>같은 도크 엣지 PC의 상태</td></tr>
-<tr><td><code>center1/forklift/7/position</code></td><td>지게차 7번의 위치</td></tr>
-<tr><td><code>center1/dock/3/cmd</code></td><td>서버가 도크 3번에 내리는 명령(검증 시작 등)</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>토픽</th><th>뜻</th></tr><tr><td data-label="토픽"><code>center1/dock/3/count</code></td><td data-label="뜻">1센터 도크 3번의 개수 결과</td></tr><tr><td data-label="토픽"><code>center1/dock/3/status</code></td><td data-label="뜻">같은 도크 엣지 PC의 상태</td></tr><tr><td data-label="토픽"><code>center1/forklift/7/position</code></td><td data-label="뜻">지게차 7번의 위치</td></tr><tr><td data-label="토픽"><code>center1/dock/3/cmd</code></td><td data-label="뜻">서버가 도크 3번에 내리는 명령(검증 시작 등)</td></tr></table></div>
 <p>구독할 때는 와일드카드를 쓸 수 있습니다.</p>
 <ul>
 <li><code>+</code>는 한 층만 대신합니다. <code>center1/dock/+/count</code>는 모든 도크의 개수 결과입니다.</li>
@@ -952,12 +776,7 @@ curl -v https://example.com <span class="c"># HTTP까지 가는지, 어디서 �
 
 <h2>QoS: 얼마나 확실히 배달할까</h2>
 <p>메시지마다 배달 보증 수준(QoS)을 고릅니다.</p>
-<div class="tbl"><table>
-<tr><th>QoS</th><th>약속</th><th>어울리는 데이터</th></tr>
-<tr><td>0</td><td>한 번 보내고 끝. 잃어버릴 수 있음</td><td>1초에 여러 번 오는 위치·센서 값. 하나 빠져도 다음 값이 곧 옴</td></tr>
-<tr><td>1</td><td>최소 한 번. 받았다는 답이 올 때까지 다시 보냄. 중복 가능</td><td>개수 결과, 이벤트. 가장 많이 씀</td></tr>
-<tr><td>2</td><td>정확히 한 번. 주고받는 단계가 많아 느림</td><td>중복이 정말 곤란하고 양이 적은 것</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>QoS</th><th>약속</th><th>어울리는 데이터</th></tr><tr><td data-label="QoS">0</td><td data-label="약속">한 번 보내고 끝. 잃어버릴 수 있음</td><td data-label="어울리는 데이터">1초에 여러 번 오는 위치·센서 값. 하나 빠져도 다음 값이 곧 옴</td></tr><tr><td data-label="QoS">1</td><td data-label="약속">최소 한 번. 받았다는 답이 올 때까지 다시 보냄. 중복 가능</td><td data-label="어울리는 데이터">개수 결과, 이벤트. 가장 많이 씀</td></tr><tr><td data-label="QoS">2</td><td data-label="약속">정확히 한 번. 주고받는 단계가 많아 느림</td><td data-label="어울리는 데이터">중복이 정말 곤란하고 양이 적은 것</td></tr></table></div>
 <div class="callout"><b>QoS 1 + 서버에서 중복 제거</b>실무에서는 QoS 2 대신 QoS 1을 쓰고, 메시지에 고유 ID를 넣어 서버가 중복을 걸러 내는 경우가 많습니다. 3강의 저장 후 전달과 같은 원리입니다. 게다가 QoS는 장비와 브로커, 브로커와 서버 사이 각 구간의 약속이라 처음부터 끝까지를 보장하지는 않습니다.</div>
 
 <h2>장비에 쓸모 있는 기능 세 가지</h2>
@@ -970,11 +789,7 @@ curl -v https://example.com <span class="c"># HTTP까지 가는지, 어디서 �
 <h2>서버 파드가 여러 개면: 공유 구독</h2>
 <p>쿠버네티스에서 관제 서버를 파드 3개로 늘렸다고 합시다. 세 파드가 모두 <code>center1/dock/+/count</code>를 구독하면, 메시지 하나가 <b>세 파드에 모두</b> 갑니다. 박스 결과가 세 번 저장되는 셈입니다.</p>
 <p>MQTT 5의 <b>공유 구독(shared subscription)</b>은 이 문제를 풉니다. 같은 그룹 이름으로 구독하면 브로커가 메시지 하나를 그룹 안의 <b>한 파드에만</b> 나눠 줍니다.</p>
-<div class="tbl"><table>
-<tr><th>구독 방식</th><th>토픽 필터</th><th>메시지 하나가 가는 곳</th></tr>
-<tr><td>일반 구독</td><td><code>center1/dock/+/count</code></td><td>파드 3개 모두</td></tr>
-<tr><td>공유 구독</td><td><code>$share/control/center1/dock/+/count</code></td><td>control 그룹 파드 중 하나</td></tr>
-</table></div>
+<div class="tbl"><table><tr class="th"><th>구독 방식</th><th>토픽 필터</th><th>메시지 하나가 가는 곳</th></tr><tr><td data-label="구독 방식">일반 구독</td><td data-label="토픽 필터"><code>center1/dock/+/count</code></td><td data-label="메시지 하나가 가는 곳">파드 3개 모두</td></tr><tr><td data-label="구독 방식">공유 구독</td><td data-label="토픽 필터"><code>$share/control/center1/dock/+/count</code></td><td data-label="메시지 하나가 가는 곳">control 그룹 파드 중 하나</td></tr></table></div>
 <p>인프라 과정의 "파드는 여러 개, 요청은 그중 하나로"와 같은 생각입니다. 다만 같은 도크의 메시지가 매번 다른 파드로 갈 수 있으니, 순서가 중요한 처리는 DB나 다음 강의 Kafka 같은 곳에서 다시 맞춰야 합니다.</p>
 
 <h2>연결과 보안</h2>
